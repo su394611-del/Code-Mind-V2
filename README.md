@@ -28,7 +28,7 @@ Keep the two folders side by side: `codemind-rlhf` imports the model code from `
 
 The V2 shell scripts expect both folders under `/root` on the training machine.
 
-Datasets, model weights and run logs are not in this repository.
+Model weights are on Hugging Face: [codemind-v2-1.5b-dpo](https://huggingface.co/sudhanshu42844/codemind-v2-1.5b-dpo) (two-pass DPO version, CC BY-NC 4.0). Datasets and run logs are not published.
 
 ## License
 
