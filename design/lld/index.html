@@ -466,6 +466,73 @@ erDiagram
 </tr>
 </tbody>
 </table></div>
+<h2 id="12-benchmark-method">12. Benchmark method</h2>
+<div class="tbl" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th scope="col">Setting</th>
+<th scope="col">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Items</td>
+<td>3,642 per model: 1,000 held-out gaps, 1,600 from Real-FIM-Eval, 400 KodCode problems, 642 from HumanEval and MultiPL-E</td>
+</tr>
+<tr>
+<td>Real-FIM-Eval filter</td>
+<td>1,046 of 8,441 four-language examples removed first, because their repository is in the training data</td>
+</tr>
+<tr>
+<td>Prompt</td>
+<td>Up to 4,096 tokens, keeping the code nearest the gap</td>
+</tr>
+<tr>
+<td>Gap length</td>
+<td>Reference answers of at most 128 tokens; models may write up to 160</td>
+</tr>
+<tr>
+<td>Coding tasks</td>
+<td>Up to 384 new tokens, tests stopped after 20 seconds</td>
+</tr>
+<tr>
+<td>Statistics</td>
+<td>Wilson 95% intervals and exact two-sided McNemar tests on paired items, with no correction for multiple comparisons</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="13-engineering-notes">13. Engineering notes</h2>
+<div class="tbl" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th scope="col">Symptom</th>
+<th scope="col">Cause</th>
+<th scope="col">Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sampling took about 5 minutes per batch</td>
+<td>The training export had the KV cache turned off, so every new token reread the whole prompt</td>
+<td>Turn the cache on when loading. In a small test the answers were identical and about 25 times faster</td>
+</tr>
+<tr>
+<td>All Java tests would fail</td>
+<td>MultiPL-E's Java tests need the javatuples library</td>
+<td>Install it, and check each language before using GPU time</td>
+</tr>
+<tr>
+<td>Timed-out tests kept running</td>
+<td>Only the parent process was stopped</td>
+<td>Run each test in its own process group and stop the group</td>
+</tr>
+<tr>
+<td>A few corpus rows were cut in two</td>
+<td>Rare line-separator characters inside source files</td>
+<td>The trainer and the benchmarks skip the broken rows</td>
+</tr>
+</tbody>
+</table></div>
 </article>
 </main>
 <!-- ailab:footer:start --><footer class="ailab-footer"><section class="ailab-wrap ailab-invite" aria-labelledby="ailab-invite-title"><div class="ailab-invite-copy"><p class="ailab-group-label">Open to collaboration</p><h2 class="ailab-invite-title" id="ailab-invite-title">Let’s build the next experiment together</h2><p class="ailab-invite-text">I invite researchers, engineers, and open-source contributors worldwide to collaborate on AI research, from sparse Mixture-of-Experts models and retrieval to agents and efficient training on consumer-grade and cloud GPUs.</p><p class="ailab-invite-text">I welcome inquiries about AI/ML engineering and research roles.</p></div><div class="ailab-invite-actions"><a class="ailab-invite-cta is-primary" href="/contact.html">Propose a collaboration <span aria-hidden="true">→</span></a><a class="ailab-invite-cta" href="/contact.html">Recruiter inquiries <span aria-hidden="true">→</span></a></div></section><div class="ailab-wrap ailab-footer-grid" data-columns="2"><div class="ailab-footer-brand"><a class="ailab-wordmark" href="/" aria-label="SS AI Lab home">SS <span aria-hidden="true">✳</span></a><p class="ailab-footer-about">Sudhanshu Shukla&#x27;s AI Lab: hands-on engineering and research on language models, retrieval, agents, training and inference.</p><p class="ailab-footer-note">Third-party notice. Codex is a trademark of OpenAI. Cursor is a trademark of Anysphere, Inc. CodeMind V2 has not been compared with either tool. <strong>Fill-in-the-Middle (FIM) research paper</strong> · Bavarian et al. (2022). <cite><a href="https://arxiv.org/abs/2207.14255">Efficient Training of Language Models to Fill in the Middle</a></cite>. <strong>Engram conditional memory research paper</strong> · Cheng et al. (2026). <cite><a href="https://arxiv.org/abs/2601.07372">Conditional Memory via Scalable Lookup: A New Axis of Sparsity for Large Language Models</a></cite>.</p></div><nav class="ailab-footer-col ailab-col-projects" aria-label="Projects"><p class="ailab-group-label">Projects</p><ul><li><a href="/MedSparse-Healthcare-LLM-From-Scratch/">MedSparse Healthcare LLM</a></li><li><a href="/RAG-service/">Multi-Tenant RAG Service</a></li><li><a href="/Multi-agents-using-LangGraph/">Multi-Agent Workflows with LangGraph</a></li><li><a href="/Pre-training-and-Fine-tuning/">LLM Fine-Tuning &amp; Preference Optimization</a></li><li><a href="/Distributed-Data-Parallel-Processing/">Distributed LLM Training with PyTorch DDP</a></li><li><a href="/Parallel-LLM-Inference/">Parallel LLM Batch Inference</a></li><li><a href="/LLM-from-scratch/">Transformer Encoder from Scratch</a></li><li><a href="/Full-Fine-Training-Pre-Training-Mid-Training/">DistilBERT Full vs. Frozen Fine-Tuning</a></li><li><a href="/Transformers-Training/">Transformer Training &amp; Model Evaluation</a></li><li><a href="/Stock-market-trading-Application-using-MCP-langchain-langgraph/">MCP &amp; LangGraph Market Simulation</a></li><li><a href="https://huggingface.co/sudhanshu42844/my-tiny-llm" target="_blank" rel="noopener noreferrer">Tiny GPT-Style Language Model<span class="ailab-ext" aria-hidden="true"> ↗</span></a></li></ul></nav><nav class="ailab-footer-col ailab-col-lab" aria-label="AI Lab pages"><p class="ailab-group-label">AI Lab</p><ul><li><a href="/">AI Lab home</a></li><li><a href="/research/">Research</a></li><li><a href="/playground/">Model playground</a></li><li><a href="/codemind/">CodeMind</a></li><li><a href="/Code-Mind-V2/" aria-current="page">CodeMind V2</a></li><li><a href="/oncotrace/">OncoTrace</a></li><li><a href="/contact.html">Contact</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/sitemap.xml">Sitemap</a></li></ul></nav><nav class="ailab-footer-col" aria-label="Elsewhere"><p class="ailab-group-label">Elsewhere</p><ul><li><a href="https://github.com/su394611-del" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a></li><li><a href="https://huggingface.co/sudhanshu42844" target="_blank" rel="noopener noreferrer">Hugging Face <span aria-hidden="true">↗</span></a></li><li><a href="https://pypi.org/project/medsparse-playground/" target="_blank" rel="noopener noreferrer">PyPI: medsparse-playground <span aria-hidden="true">↗</span></a></li></ul></nav></div><div class="ailab-wrap ailab-footer-bottom"><p>© 2026 Sudhanshu Shukla. Source code is Apache-2.0 unless a repository says otherwise; see each repository for third-party notices.</p><div class="ailab-footer-actions"><span class="ailab-privacy-slot" data-privacy-settings></span><a class="ailab-top-link" href="/feed.xml" type="application/rss+xml"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="5" cy="19" r="2" fill="currentColor"/><path d="M3 10a11 11 0 0 1 11 11M3 4a17 17 0 0 1 17 17" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg> RSS Feed</a><a class="ailab-top-link" href="#ailab-top">Back to top <span aria-hidden="true">↑</span></a></div></div></footer><!-- ailab:footer:end -->
