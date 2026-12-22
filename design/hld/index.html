@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; script-src 'self' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; script-src-attr 'none'; frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; worker-src 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="theme-color" content="#070e1c"/>
+<meta name="author" content="Sudhanshu Shukla"/>
+<meta name="description" content="Goals, components, training stages, deployment and design decisions of CodeMind V2."/>
+<link rel="canonical" href="https://su394611-del.github.io/Code-Mind-V2/design/hld/"/>
+<meta property="og:type" content="article"/>
+<meta property="og:url" content="https://su394611-del.github.io/Code-Mind-V2/design/hld/"/>
+<meta property="og:title" content="CodeMind V2 high-level design"/>
+<meta property="og:description" content="Goals, components, training stages, deployment and design decisions of CodeMind V2."/>
+<meta property="og:image" content="https://su394611-del.github.io/assets/social-preview.png"/>
+<title>CodeMind V2 high-level design</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"/>
+<!-- ailab:head:start --><script defer src="/assets/vue-3.5.13.global.prod.js"></script><link rel="stylesheet" href="/assets/ailab-chrome.css?v=20261223-v2site"><script src="/assets/ailab-chrome.js?v=20261223-v2site" defer></script><script defer src="/assets/privacy.js?v=20261124-consent2"></script><link rel="alternate" type="application/rss+xml" title="Sudhanshu Shukla’s AI Lab" href="https://su394611-del.github.io/feed.xml"><!-- ailab:head:end -->
+<link rel="stylesheet" href="/Code-Mind-V2/site.css?v=20261223-design">
+<script defer src="/Code-Mind-V2/vendor/mermaid.min.js"></script>
+<script defer src="/Code-Mind-V2/design/diagrams.js?v=20261223"></script>
+</head>
+<body class="ailab-page">
+<!-- ailab:header:start --><a class="ailab-skip" href="#ailab-content">Skip to content</a><header class="ailab-header ailab-sticky" id="ailab-top"><div class="ailab-wrap ailab-bar"><a class="ailab-brand" href="/" aria-label="Sudhanshu Shukla AI Lab · GenAI Engineering home"><span class="ailab-mark" aria-hidden="true">SS</span><span class="ailab-brand-text"><strong>Sudhanshu Shukla</strong> <small>AI Lab · GenAI Engineering</small></span></a><nav class="ailab-nav" aria-label="AI Lab"><details class="ailab-dd"><summary class="ailab-link">Projects<svg class="ailab-chev" aria-hidden="true" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></summary><div class="ailab-dd-panel"><div class="ailab-dd-grid"><div><div class="ailab-dd-group"><p class="ailab-group-label">Model training</p><ul><li><a class="ailab-proj" href="/MedSparse-Healthcare-LLM-From-Scratch/">MedSparse Healthcare LLM<small>38.8M sparse MoE, trained from scratch</small></a></li><li><a class="ailab-proj" href="/Pre-training-and-Fine-tuning/">LLM Fine-Tuning &amp; Preference Optimization<small>LoRA, SFT, DPO and ORPO</small></a></li><li><a class="ailab-proj" href="/Distributed-Data-Parallel-Processing/">Distributed LLM Training with PyTorch DDP<small>torchrun, Gloo/NCCL, LoRA</small></a></li><li><a class="ailab-proj" href="/LLM-from-scratch/">Transformer Encoder from Scratch<small>Hand-built attention in PyTorch</small></a></li><li><a class="ailab-proj" href="/Full-Fine-Training-Pre-Training-Mid-Training/">DistilBERT Full vs. Frozen Fine-Tuning<small>Full encoder vs head-only training</small></a></li><li><a class="ailab-proj" href="/Transformers-Training/">Transformer Training &amp; Model Evaluation<small>DistilBERT classification walkthrough</small></a></li><li><a class="ailab-proj" href="https://huggingface.co/sudhanshu42844/my-tiny-llm" target="_blank" rel="noopener noreferrer">Tiny GPT-Style Language Model<span class="ailab-ext" aria-hidden="true"> ↗</span><small>1.06M parameters, on Hugging Face</small></a></li></ul></div></div><div><div class="ailab-dd-group"><p class="ailab-group-label">Retrieval &amp; RAG</p><ul><li><a class="ailab-proj" href="/RAG-service/">Multi-Tenant RAG Service<small>Qdrant, FastAPI, tenant isolation</small></a></li></ul></div><div class="ailab-dd-group"><p class="ailab-group-label">Research projects</p><ul><li><a class="ailab-proj" href="/oncotrace/">OncoTrace<small>Launched on 7 December 2026</small></a></li><li><a class="ailab-proj" href="/Code-Mind-V2/" aria-current="page">CodeMind V2<small>Source-available, 23 December 2026</small></a></li><li><a class="ailab-proj" href="/codemind/">CodeMind<small>Coding model</small></a></li></ul></div><div class="ailab-dd-group"><p class="ailab-group-label">Agents &amp; MCP</p><ul><li><a class="ailab-proj" href="/Multi-agents-using-LangGraph/">Multi-Agent Workflows with LangGraph<small>StateGraph, reducers, subgraphs</small></a></li><li><a class="ailab-proj" href="/Stock-market-trading-Application-using-MCP-langchain-langgraph/">MCP &amp; LangGraph Market Simulation<small>MCP servers and a ReAct tool loop</small></a></li></ul></div><div class="ailab-dd-group"><p class="ailab-group-label">Inference &amp; scale</p><ul><li><a class="ailab-proj" href="/Parallel-LLM-Inference/">Parallel LLM Batch Inference<small>Per-GPU replicas, ordered JSONL</small></a></li></ul></div></div></div><a class="ailab-dd-all" href="/#projects">Browse all 14 projects <span aria-hidden="true">→</span></a></div></details><a class="ailab-link" href="/research/">Research</a><a class="ailab-link" href="/oncotrace/">OncoTrace</a><details class="ailab-dd ailab-dd-sm" data-menu="codemind"><summary class="ailab-link is-current">CodeMind<svg class="ailab-chev" aria-hidden="true" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></summary><div class="ailab-dd-panel"><ul><li><a class="ailab-proj" href="/Code-Mind-V2/" aria-current="page">CodeMind V2<small>Source-available, 23 December 2026</small></a></li><li><a class="ailab-proj" href="/codemind/">CodeMind<small>First release: overview and results</small></a></li></ul></div></details><a class="ailab-link" href="/playground/">Playground</a><a class="ailab-link" href="/contact.html">Contact</a><a class="ailab-gh" href="https://github.com/su394611-del" target="_blank" rel="noopener noreferrer"><svg class="ailab-ico" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .9C5.86.9.9 5.88.9 12.03c0 4.92 3.19 9.1 7.62 10.57.56.1.76-.24.76-.54v-2.11c-3.1.67-3.76-1.32-3.76-1.32-.5-1.28-1.24-1.62-1.24-1.62-1.02-.7.08-.68.08-.68 1.13.08 1.73 1.16 1.73 1.16 1.01 1.73 2.65 1.23 3.3.94.1-.73.39-1.23.72-1.52-2.47-.28-5.07-1.24-5.07-5.5 0-1.21.44-2.19 1.15-2.96-.12-.28-.5-1.4.11-2.91 0 0 .94-.3 3.06 1.13a10.67 10.67 0 0 1 5.58 0c2.12-1.44 3.05-1.13 3.05-1.13.61 1.51.23 2.63.11 2.91.72.77 1.15 1.75 1.15 2.97 0 4.26-2.6 5.21-5.08 5.49.4.35.75 1.04.75 2.1v3.12c0 .3.2.65.77.54 4.42-1.48 7.6-5.65 7.6-10.56C23.1 5.88 18.14.9 12 .9Z"/></svg><span>GitHub</span><span aria-hidden="true">↗</span></a></nav><details class="ailab-menu"><summary><svg class="ailab-menu-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path class="ailab-burger" d="M2 4h12M2 8h12M2 12h12"/><path class="ailab-x" d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg><span>Menu</span></summary><nav class="ailab-menu-panel" aria-label="AI Lab menu"><p class="ailab-group-label">AI Lab</p><div class="ailab-menu-links"><a class="ailab-link" href="/">AI Lab home</a><a class="ailab-link" href="/#projects">All projects</a><a class="ailab-link" href="/research/">Research</a><a class="ailab-link" href="/oncotrace/">OncoTrace</a><details class="ailab-sub" data-menu="codemind"><summary class="ailab-link is-current">CodeMind<svg class="ailab-chev" aria-hidden="true" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></summary><div class="ailab-sub-panel"><ul><li><a class="ailab-proj" href="/Code-Mind-V2/" aria-current="page">CodeMind V2<small>Source-available, 23 December 2026</small></a></li><li><a class="ailab-proj" href="/codemind/">CodeMind<small>First release: overview and results</small></a></li></ul></div></details><a class="ailab-link" href="/playground/">Playground</a><a class="ailab-link" href="/contact.html">Contact</a><a class="ailab-link" href="https://github.com/su394611-del" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a></div><p class="ailab-group-label">Projects</p><ul><li><a class="ailab-proj" href="/MedSparse-Healthcare-LLM-From-Scratch/">MedSparse Healthcare LLM<small>38.8M sparse MoE, trained from scratch</small></a></li><li><a class="ailab-proj" href="/RAG-service/">Multi-Tenant RAG Service<small>Qdrant, FastAPI, tenant isolation</small></a></li><li><a class="ailab-proj" href="/Multi-agents-using-LangGraph/">Multi-Agent Workflows with LangGraph<small>StateGraph, reducers, subgraphs</small></a></li><li><a class="ailab-proj" href="/Pre-training-and-Fine-tuning/">LLM Fine-Tuning &amp; Preference Optimization<small>LoRA, SFT, DPO and ORPO</small></a></li><li><a class="ailab-proj" href="/Distributed-Data-Parallel-Processing/">Distributed LLM Training with PyTorch DDP<small>torchrun, Gloo/NCCL, LoRA</small></a></li><li><a class="ailab-proj" href="/Parallel-LLM-Inference/">Parallel LLM Batch Inference<small>Per-GPU replicas, ordered JSONL</small></a></li><li><a class="ailab-proj" href="/LLM-from-scratch/">Transformer Encoder from Scratch<small>Hand-built attention in PyTorch</small></a></li><li><a class="ailab-proj" href="/Full-Fine-Training-Pre-Training-Mid-Training/">DistilBERT Full vs. Frozen Fine-Tuning<small>Full encoder vs head-only training</small></a></li><li><a class="ailab-proj" href="/Transformers-Training/">Transformer Training &amp; Model Evaluation<small>DistilBERT classification walkthrough</small></a></li><li><a class="ailab-proj" href="/Stock-market-trading-Application-using-MCP-langchain-langgraph/">MCP &amp; LangGraph Market Simulation<small>MCP servers and a ReAct tool loop</small></a></li><li><a class="ailab-proj" href="https://huggingface.co/sudhanshu42844/my-tiny-llm" target="_blank" rel="noopener noreferrer">Tiny GPT-Style Language Model<span class="ailab-ext" aria-hidden="true"> ↗</span><small>1.06M parameters, on Hugging Face</small></a></li></ul></nav></details></div></header><!-- ailab:header:end -->
+<main id="ailab-content" tabindex="-1" class="cv doc">
+<p class="crumb"><a href="/Code-Mind-V2/">CodeMind V2</a></p>
+<h1>High-level design</h1>
+<nav class="tabs" aria-label="Design pages"><a href="/Code-Mind-V2/design/">System diagram</a><a href="/Code-Mind-V2/design/flow/">Flow diagrams</a><a href="/Code-Mind-V2/design/hld/" aria-current=page>High-level design</a><a href="/Code-Mind-V2/design/lld/">Low-level design</a></nav>
+<article>
+<p>How CodeMind V2 is built, chosen and run. See <a href="/Code-Mind-V2/design/">system diagram</a> for the whole system on one page
+and <a target="_blank" rel="noopener noreferrer" href="https://github.com/su394611-del/Code-Mind-V2/wiki/Low-Level-Design">low-level design</a> for settings and module detail.</p>
+<h2 id="1-goals">1. Goals</h2>
+<div class="tbl" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th scope="col">Goal</th>
+<th scope="col">Design consequence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Private by design</strong></td>
+<td>Completions run offline; code never leaves the developer's machine</td>
+</tr>
+<tr>
+<td><strong>Built for the cursor</strong></td>
+<td>The task is to fill the gap between the code before and after it</td>
+</tr>
+<tr>
+<td><strong>See the whole file</strong></td>
+<td>Full attention and up to 12,000 tokens, instead of V1's 96-token window and 512-token examples</td>
+</tr>
+<tr>
+<td><strong>Small enough for a laptop</strong></td>
+<td>About 1.82B parameters, with an 8-bit mode</td>
+</tr>
+<tr>
+<td><strong>Measured openly</strong></td>
+<td>Every result says whether the test is clean, and lost tests are reported</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="2-components">2. Components</h2>
+<div class="dia" tabindex="0" role="region" aria-label="Diagram: Components"><pre class="mermaid" data-label="Components diagram">
+flowchart TB
+    subgraph DATA[&quot;Data&quot;]
+        BC[&quot;Corpus builder&lt;br/&gt;build_v2_sft_corpus.py&quot;]
+        GP[&quot;Gap sampler&lt;br/&gt;prepare_fim_corpus.py&quot;]
+        BD[&quot;DPO problem builder&lt;br/&gt;build_dpo_v2.py&quot;]
+    end
+    subgraph MODEL[&quot;Model&quot;]
+        QW[&quot;Qwen2 decoder&lt;br/&gt;28 layers, full attention&quot;]
+        EN[&quot;Engram memory&lt;br/&gt;codemind_engram.py&quot;]
+        MO[&quot;Adapter experts&lt;br/&gt;qwen_sparse_mlp.py&quot;]
+    end
+    subgraph TRAIN[&quot;Training&quot;]
+        SF[&quot;SFT trainer&lt;br/&gt;sft_deepspeed.py&quot;]
+        PI[&quot;Pair pipeline&lt;br/&gt;pipeline.py&quot;]
+        TD[&quot;DPO trainer&lt;br/&gt;train_dpo.py&quot;]
+    end
+    subgraph CHECK[&quot;Evaluation&quot;]
+        BE[&quot;Benchmark suite&lt;br/&gt;bench_v2.py&quot;]
+    end
+    subgraph SERVE[&quot;Local use&quot;]
+        I8[&quot;8-bit weights&lt;br/&gt;codemind_int8.py&quot;]
+        RM[&quot;Runner&lt;br/&gt;run_moe_fim.py&quot;]
+    end
+
+    GP --&gt; BC --&gt; SF
+    QW --&gt; SF
+    EN --&gt; SF
+    MO --&gt; SF
+    BD --&gt; PI
+    SF --&gt; PI --&gt; TD
+    SF --&gt; BE
+    TD --&gt; BE
+    BE --&gt; I8 --&gt; RM
+</pre></div>
+<div class="tbl" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th scope="col">Component</th>
+<th scope="col">Responsibility</th>
+<th scope="col">Runs on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Corpus builder</td>
+<td>Turns repositories and commits into FIM examples, split by repository</td>
+<td>CPU</td>
+</tr>
+<tr>
+<td>Engram memory</td>
+<td>Looks up recurring 2- and 3-token patterns before decoder layers 2 and 6</td>
+<td>GPU, with the model</td>
+</tr>
+<tr>
+<td>Adapter experts</td>
+<td>Four small experts in each layer; a router picks two per token</td>
+<td>GPU, with the model</td>
+</tr>
+<tr>
+<td>SFT trainer</td>
+<td>DeepSpeed training, checkpoint every 1,000 steps</td>
+<td>One MI300X</td>
+</tr>
+<tr>
+<td>Pair pipeline</td>
+<td>Samples answers, runs their tests and keeps pass-versus-fail pairs</td>
+<td>GPU for sampling, CPU for tests</td>
+</tr>
+<tr>
+<td>DPO trainer</td>
+<td>Trains on those pairs against the frozen SFT model</td>
+<td>One MI300X</td>
+</tr>
+<tr>
+<td>Benchmark suite</td>
+<td>Same prompts for every model, confidence intervals, paired tests</td>
+<td>One MI300X</td>
+</tr>
+<tr>
+<td>Local runner</td>
+<td>Loads the three model parts and fills one gap</td>
+<td>Developer computer</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3-training-stages">3. Training stages</h2>
+<div class="dia" tabindex="0" role="region" aria-label="Diagram: Training stages"><pre class="mermaid" data-label="Training stages diagram">
+flowchart TB
+    subgraph S1[&quot;1. Data&quot;]
+        A[&quot;Repositories&lt;br/&gt;and commits&quot;] --&gt; B[&quot;241,640&lt;br/&gt;examples&quot;]
+    end
+    subgraph S2[&quot;2. SFT&quot;]
+        C[&quot;Start from V1,&lt;br/&gt;add Engram and experts&quot;] --&gt; D[&quot;15,000 steps,&lt;br/&gt;about 11 hours&quot;]
+    end
+    subgraph S3[&quot;3. DPO study&quot;]
+        E[&quot;1,773 problems,&lt;br/&gt;28,368 answers&quot;] --&gt; F[&quot;816 pairs&quot;] --&gt; G[&quot;1 or 2 passes&quot;]
+    end
+    subgraph S4[&quot;4. Selection&quot;]
+        H[&quot;Compare on&lt;br/&gt;1,000 held-out gaps&quot;] --&gt; I[&quot;SFT model wins&quot;]
+    end
+    B --&gt; C
+    D --&gt; E
+    D --&gt; H
+    G --&gt; H
+</pre></div>
+<p>The rule for choosing the release candidate was set before the benchmark ran: the highest exact match
+on held-out repositories. SFT scored 32.4%, one-pass DPO 32.2% and two-pass DPO 31.6%. The first two
+are 2 items in 1,000 apart, so they are effectively tied.</p>
+<p>The <a target="_blank" rel="noopener noreferrer" href="https://huggingface.co/sudhanshu42844/codemind-v2-1.5b-dpo">published weights</a> are the two-pass DPO version, not the SFT version that this rule picked.</p>
+<h2 id="4-deployment">4. Deployment</h2>
+<div class="dia" tabindex="0" role="region" aria-label="Diagram: Deployment"><pre class="mermaid" data-label="Deployment diagram">
+flowchart TB
+    subgraph REPO[&quot;GitHub&quot;]
+        CODE[&quot;Code-Mind-V2&lt;br/&gt;code and wiki&quot;]
+        WEB[&quot;GitHub Pages&lt;br/&gt;V2 website&quot;]
+    end
+    subgraph VM[&quot;GPU machine, only while training&quot;]
+        DOCK[&quot;ROCm PyTorch container&quot;]
+        DOCK --&gt; SH1[&quot;run_sft_v2.sh&quot;]
+        DOCK --&gt; SH2[&quot;run_dpo_v2.sh&quot;]
+        DOCK --&gt; SH3[&quot;run_bench_v2.sh&quot;]
+        SH1 --&gt; CK[(&quot;Checkpoints&lt;br/&gt;and logs&quot;)]
+        SH2 --&gt; CK
+        SH3 --&gt; CK
+    end
+    subgraph PC[&quot;Developer computer&quot;]
+        MF[(&quot;Model folder&quot;)] --&gt; RUN[&quot;run_moe_fim.py&quot;]
+    end
+    CODE --&gt; DOCK
+    CK --&gt;|&quot;download, check SHA-256&quot;| UP[&quot;Publisher&#x27;s computer&quot;]
+    UP --&gt;|&quot;two-pass DPO version&quot;| HF[(&quot;Hugging Face&lt;br/&gt;weights and release page&quot;)]
+    HF --&gt;|&quot;download once&quot;| MF
+    CODE --&gt; RUN
+    CODE --&gt; WEB
+</pre></div>
+<p>The GPU machine is deleted after the run, so the model and logs are downloaded and checked first.</p>
+<h2 id="5-design-decisions">5. Design decisions</h2>
+<div class="tbl" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th scope="col">Decision</th>
+<th scope="col">Why</th>
+<th scope="col">Trade-off</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Engram memory</td>
+<td>Recurring patterns can be looked up instead of recomputed</td>
+<td>Adds 272M parameters; its own effect is not isolated yet</td>
+</tr>
+<tr>
+<td>Full attention everywhere</td>
+<td>A gap often depends on an import or type far from the cursor</td>
+<td>More computation on long files than V1's window</td>
+</tr>
+<tr>
+<td>Experts in all layers</td>
+<td>More capacity for 9.6M extra parameters</td>
+<td>A little extra work per token</td>
+</tr>
+<tr>
+<td>Freeze attention in SFT</td>
+<td>Protects what the model already knows about reading code</td>
+<td>Attention cannot adapt to the longer context</td>
+</tr>
+<tr>
+<td>Start from V1</td>
+<td>Keeps V1's fill-in-the-middle training</td>
+<td>Also keeps V1's habit of stopping after one line</td>
+</tr>
+<tr>
+<td>Tests as the judge</td>
+<td>Pass or fail is objective and needs no labeling</td>
+<td>Works only for problems that come with tests</td>
+</tr>
+<tr>
+<td>Pick by held-out repositories</td>
+<td>Closest to the real job of inline completion</td>
+<td>Does not reward writing whole functions</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="6-open-questions">6. Open questions</h2>
+<ul>
+<li>How much of the gain comes from Engram alone.</li>
+<li>Speed and memory use on a laptop.</li>
+<li>How to recover whole-function writing, where Qwen2.5-Coder-1.5B is far ahead (44.0% against 12.8% on KodCode).</li>
+</ul>
+</article>
+</main>
+<!-- ailab:footer:start --><footer class="ailab-footer"><section class="ailab-wrap ailab-invite" aria-labelledby="ailab-invite-title"><div class="ailab-invite-copy"><p class="ailab-group-label">Open to collaboration</p><h2 class="ailab-invite-title" id="ailab-invite-title">Let’s build the next experiment together</h2><p class="ailab-invite-text">I invite researchers, engineers, and open-source contributors worldwide to collaborate on AI research, from sparse Mixture-of-Experts models and retrieval to agents and efficient training on consumer-grade and cloud GPUs.</p><p class="ailab-invite-text">I welcome inquiries about AI/ML engineering and research roles.</p></div><div class="ailab-invite-actions"><a class="ailab-invite-cta is-primary" href="/contact.html">Propose a collaboration <span aria-hidden="true">→</span></a><a class="ailab-invite-cta" href="/contact.html">Recruiter inquiries <span aria-hidden="true">→</span></a></div></section><div class="ailab-wrap ailab-footer-grid" data-columns="2"><div class="ailab-footer-brand"><a class="ailab-wordmark" href="/" aria-label="SS AI Lab home">SS <span aria-hidden="true">✳</span></a><p class="ailab-footer-about">Sudhanshu Shukla&#x27;s AI Lab: hands-on engineering and research on language models, retrieval, agents, training and inference.</p><p class="ailab-footer-note">Third-party notice. Codex is a trademark of OpenAI. Cursor is a trademark of Anysphere, Inc. CodeMind V2 has not been compared with either tool. <strong>Fill-in-the-Middle (FIM) research paper</strong> · Bavarian et al. (2022). <cite><a href="https://arxiv.org/abs/2207.14255">Efficient Training of Language Models to Fill in the Middle</a></cite>. <strong>Engram conditional memory research paper</strong> · Cheng et al. (2026). <cite><a href="https://arxiv.org/abs/2601.07372">Conditional Memory via Scalable Lookup: A New Axis of Sparsity for Large Language Models</a></cite>.</p></div><nav class="ailab-footer-col ailab-col-projects" aria-label="Projects"><p class="ailab-group-label">Projects</p><ul><li><a href="/MedSparse-Healthcare-LLM-From-Scratch/">MedSparse Healthcare LLM</a></li><li><a href="/RAG-service/">Multi-Tenant RAG Service</a></li><li><a href="/Multi-agents-using-LangGraph/">Multi-Agent Workflows with LangGraph</a></li><li><a href="/Pre-training-and-Fine-tuning/">LLM Fine-Tuning &amp; Preference Optimization</a></li><li><a href="/Distributed-Data-Parallel-Processing/">Distributed LLM Training with PyTorch DDP</a></li><li><a href="/Parallel-LLM-Inference/">Parallel LLM Batch Inference</a></li><li><a href="/LLM-from-scratch/">Transformer Encoder from Scratch</a></li><li><a href="/Full-Fine-Training-Pre-Training-Mid-Training/">DistilBERT Full vs. Frozen Fine-Tuning</a></li><li><a href="/Transformers-Training/">Transformer Training &amp; Model Evaluation</a></li><li><a href="/Stock-market-trading-Application-using-MCP-langchain-langgraph/">MCP &amp; LangGraph Market Simulation</a></li><li><a href="https://huggingface.co/sudhanshu42844/my-tiny-llm" target="_blank" rel="noopener noreferrer">Tiny GPT-Style Language Model<span class="ailab-ext" aria-hidden="true"> ↗</span></a></li></ul></nav><nav class="ailab-footer-col ailab-col-lab" aria-label="AI Lab pages"><p class="ailab-group-label">AI Lab</p><ul><li><a href="/">AI Lab home</a></li><li><a href="/research/">Research</a></li><li><a href="/playground/">Model playground</a></li><li><a href="/codemind/">CodeMind</a></li><li><a href="/Code-Mind-V2/" aria-current="page">CodeMind V2</a></li><li><a href="/oncotrace/">OncoTrace</a></li><li><a href="/contact.html">Contact</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/sitemap.xml">Sitemap</a></li></ul></nav><nav class="ailab-footer-col" aria-label="Elsewhere"><p class="ailab-group-label">Elsewhere</p><ul><li><a href="https://github.com/su394611-del" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a></li><li><a href="https://huggingface.co/sudhanshu42844" target="_blank" rel="noopener noreferrer">Hugging Face <span aria-hidden="true">↗</span></a></li><li><a href="https://pypi.org/project/medsparse-playground/" target="_blank" rel="noopener noreferrer">PyPI: medsparse-playground <span aria-hidden="true">↗</span></a></li></ul></nav></div><div class="ailab-wrap ailab-footer-bottom"><p>© 2026 Sudhanshu Shukla. Source code is Apache-2.0 unless a repository says otherwise; see each repository for third-party notices.</p><div class="ailab-footer-actions"><span class="ailab-privacy-slot" data-privacy-settings></span><a class="ailab-top-link" href="/feed.xml" type="application/rss+xml"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="5" cy="19" r="2" fill="currentColor"/><path d="M3 10a11 11 0 0 1 11 11M3 4a17 17 0 0 1 17 17" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg> RSS Feed</a><a class="ailab-top-link" href="#ailab-top">Back to top <span aria-hidden="true">↑</span></a></div></div></footer><!-- ailab:footer:end -->
+</body>
+</html>

@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; script-src 'self' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; script-src-attr 'none'; frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; worker-src 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="theme-color" content="#070e1c"/>
+<meta name="author" content="Sudhanshu Shukla"/>
+<meta name="description" content="Decoder layer, Engram memory, experts, classes, data formats and settings of CodeMind V2."/>
+<link rel="canonical" href="https://su394611-del.github.io/Code-Mind-V2/design/lld/"/>
+<meta property="og:type" content="article"/>
+<meta property="og:url" content="https://su394611-del.github.io/Code-Mind-V2/design/lld/"/>
+<meta property="og:title" content="CodeMind V2 low-level design"/>
+<meta property="og:description" content="Decoder layer, Engram memory, experts, classes, data formats and settings of CodeMind V2."/>
+<meta property="og:image" content="https://su394611-del.github.io/assets/social-preview.png"/>
+<title>CodeMind V2 low-level design</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"/>
+<!-- ailab:head:start --><script defer src="/assets/vue-3.5.13.global.prod.js"></script><link rel="stylesheet" href="/assets/ailab-chrome.css?v=20261223-v2site"><script src="/assets/ailab-chrome.js?v=20261223-v2site" defer></script><script defer src="/assets/privacy.js?v=20261124-consent2"></script><link rel="alternate" type="application/rss+xml" title="Sudhanshu Shukla’s AI Lab" href="https://su394611-del.github.io/feed.xml"><!-- ailab:head:end -->
+<link rel="stylesheet" href="/Code-Mind-V2/site.css?v=20261223-design">
+<script defer src="/Code-Mind-V2/vendor/mermaid.min.js"></script>
+<script defer src="/Code-Mind-V2/design/diagrams.js?v=20261223"></script>
+</head>
+<body class="ailab-page">
+<!-- ailab:header:start --><a class="ailab-skip" href="#ailab-content">Skip to content</a><header class="ailab-header ailab-sticky" id="ailab-top"><div class="ailab-wrap ailab-bar"><a class="ailab-brand" href="/" aria-label="Sudhanshu Shukla AI Lab · GenAI Engineering home"><span class="ailab-mark" aria-hidden="true">SS</span><span class="ailab-brand-text"><strong>Sudhanshu Shukla</strong> <small>AI Lab · GenAI Engineering</small></span></a><nav class="ailab-nav" aria-label="AI Lab"><details class="ailab-dd"><summary class="ailab-link">Projects<svg class="ailab-chev" aria-hidden="true" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></summary><div class="ailab-dd-panel"><div class="ailab-dd-grid"><div><div class="ailab-dd-group"><p class="ailab-group-label">Model training</p><ul><li><a class="ailab-proj" href="/MedSparse-Healthcare-LLM-From-Scratch/">MedSparse Healthcare LLM<small>38.8M sparse MoE, trained from scratch</small></a></li><li><a class="ailab-proj" href="/Pre-training-and-Fine-tuning/">LLM Fine-Tuning &amp; Preference Optimization<small>LoRA, SFT, DPO and ORPO</small></a></li><li><a class="ailab-proj" href="/Distributed-Data-Parallel-Processing/">Distributed LLM Training with PyTorch DDP<small>torchrun, Gloo/NCCL, LoRA</small></a></li><li><a class="ailab-proj" href="/LLM-from-scratch/">Transformer Encoder from Scratch<small>Hand-built attention in PyTorch</small></a></li><li><a class="ailab-proj" href="/Full-Fine-Training-Pre-Training-Mid-Training/">DistilBERT Full vs. Frozen Fine-Tuning<small>Full encoder vs head-only training</small></a></li><li><a class="ailab-proj" href="/Transformers-Training/">Transformer Training &amp; Model Evaluation<small>DistilBERT classification walkthrough</small></a></li><li><a class="ailab-proj" href="https://huggingface.co/sudhanshu42844/my-tiny-llm" target="_blank" rel="noopener noreferrer">Tiny GPT-Style Language Model<span class="ailab-ext" aria-hidden="true"> ↗</span><small>1.06M parameters, on Hugging Face</small></a></li></ul></div></div><div><div class="ailab-dd-group"><p class="ailab-group-label">Retrieval &amp; RAG</p><ul><li><a class="ailab-proj" href="/RAG-service/">Multi-Tenant RAG Service<small>Qdrant, FastAPI, tenant isolation</small></a></li></ul></div><div class="ailab-dd-group"><p class="ailab-group-label">Research projects</p><ul><li><a class="ailab-proj" href="/oncotrace/">OncoTrace<small>Launched on 7 December 2026</small></a></li><li><a class="ailab-proj" href="/Code-Mind-V2/" aria-current="page">CodeMind V2<small>Source-available, 23 December 2026</small></a></li><li><a class="ailab-proj" href="/codemind/">CodeMind<small>Coding model</small></a></li></ul></div><div class="ailab-dd-group"><p class="ailab-group-label">Agents &amp; MCP</p><ul><li><a class="ailab-proj" href="/Multi-agents-using-LangGraph/">Multi-Agent Workflows with LangGraph<small>StateGraph, reducers, subgraphs</small></a></li><li><a class="ailab-proj" href="/Stock-market-trading-Application-using-MCP-langchain-langgraph/">MCP &amp; LangGraph Market Simulation<small>MCP servers and a ReAct tool loop</small></a></li></ul></div><div class="ailab-dd-group"><p class="ailab-group-label">Inference &amp; scale</p><ul><li><a class="ailab-proj" href="/Parallel-LLM-Inference/">Parallel LLM Batch Inference<small>Per-GPU replicas, ordered JSONL</small></a></li></ul></div></div></div><a class="ailab-dd-all" href="/#projects">Browse all 14 projects <span aria-hidden="true">→</span></a></div></details><a class="ailab-link" href="/research/">Research</a><a class="ailab-link" href="/oncotrace/">OncoTrace</a><details class="ailab-dd ailab-dd-sm" data-menu="codemind"><summary class="ailab-link is-current">CodeMind<svg class="ailab-chev" aria-hidden="true" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></summary><div class="ailab-dd-panel"><ul><li><a class="ailab-proj" href="/Code-Mind-V2/" aria-current="page">CodeMind V2<small>Source-available, 23 December 2026</small></a></li><li><a class="ailab-proj" href="/codemind/">CodeMind<small>First release: overview and results</small></a></li></ul></div></details><a class="ailab-link" href="/playground/">Playground</a><a class="ailab-link" href="/contact.html">Contact</a><a class="ailab-gh" href="https://github.com/su394611-del" target="_blank" rel="noopener noreferrer"><svg class="ailab-ico" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .9C5.86.9.9 5.88.9 12.03c0 4.92 3.19 9.1 7.62 10.57.56.1.76-.24.76-.54v-2.11c-3.1.67-3.76-1.32-3.76-1.32-.5-1.28-1.24-1.62-1.24-1.62-1.02-.7.08-.68.08-.68 1.13.08 1.73 1.16 1.73 1.16 1.01 1.73 2.65 1.23 3.3.94.1-.73.39-1.23.72-1.52-2.47-.28-5.07-1.24-5.07-5.5 0-1.21.44-2.19 1.15-2.96-.12-.28-.5-1.4.11-2.91 0 0 .94-.3 3.06 1.13a10.67 10.67 0 0 1 5.58 0c2.12-1.44 3.05-1.13 3.05-1.13.61 1.51.23 2.63.11 2.91.72.77 1.15 1.75 1.15 2.97 0 4.26-2.6 5.21-5.08 5.49.4.35.75 1.04.75 2.1v3.12c0 .3.2.65.77.54 4.42-1.48 7.6-5.65 7.6-10.56C23.1 5.88 18.14.9 12 .9Z"/></svg><span>GitHub</span><span aria-hidden="true">↗</span></a></nav><details class="ailab-menu"><summary><svg class="ailab-menu-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path class="ailab-burger" d="M2 4h12M2 8h12M2 12h12"/><path class="ailab-x" d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg><span>Menu</span></summary><nav class="ailab-menu-panel" aria-label="AI Lab menu"><p class="ailab-group-label">AI Lab</p><div class="ailab-menu-links"><a class="ailab-link" href="/">AI Lab home</a><a class="ailab-link" href="/#projects">All projects</a><a class="ailab-link" href="/research/">Research</a><a class="ailab-link" href="/oncotrace/">OncoTrace</a><details class="ailab-sub" data-menu="codemind"><summary class="ailab-link is-current">CodeMind<svg class="ailab-chev" aria-hidden="true" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></summary><div class="ailab-sub-panel"><ul><li><a class="ailab-proj" href="/Code-Mind-V2/" aria-current="page">CodeMind V2<small>Source-available, 23 December 2026</small></a></li><li><a class="ailab-proj" href="/codemind/">CodeMind<small>First release: overview and results</small></a></li></ul></div></details><a class="ailab-link" href="/playground/">Playground</a><a class="ailab-link" href="/contact.html">Contact</a><a class="ailab-link" href="https://github.com/su394611-del" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a></div><p class="ailab-group-label">Projects</p><ul><li><a class="ailab-proj" href="/MedSparse-Healthcare-LLM-From-Scratch/">MedSparse Healthcare LLM<small>38.8M sparse MoE, trained from scratch</small></a></li><li><a class="ailab-proj" href="/RAG-service/">Multi-Tenant RAG Service<small>Qdrant, FastAPI, tenant isolation</small></a></li><li><a class="ailab-proj" href="/Multi-agents-using-LangGraph/">Multi-Agent Workflows with LangGraph<small>StateGraph, reducers, subgraphs</small></a></li><li><a class="ailab-proj" href="/Pre-training-and-Fine-tuning/">LLM Fine-Tuning &amp; Preference Optimization<small>LoRA, SFT, DPO and ORPO</small></a></li><li><a class="ailab-proj" href="/Distributed-Data-Parallel-Processing/">Distributed LLM Training with PyTorch DDP<small>torchrun, Gloo/NCCL, LoRA</small></a></li><li><a class="ailab-proj" href="/Parallel-LLM-Inference/">Parallel LLM Batch Inference<small>Per-GPU replicas, ordered JSONL</small></a></li><li><a class="ailab-proj" href="/LLM-from-scratch/">Transformer Encoder from Scratch<small>Hand-built attention in PyTorch</small></a></li><li><a class="ailab-proj" href="/Full-Fine-Training-Pre-Training-Mid-Training/">DistilBERT Full vs. Frozen Fine-Tuning<small>Full encoder vs head-only training</small></a></li><li><a class="ailab-proj" href="/Transformers-Training/">Transformer Training &amp; Model Evaluation<small>DistilBERT classification walkthrough</small></a></li><li><a class="ailab-proj" href="/Stock-market-trading-Application-using-MCP-langchain-langgraph/">MCP &amp; LangGraph Market Simulation<small>MCP servers and a ReAct tool loop</small></a></li><li><a class="ailab-proj" href="https://huggingface.co/sudhanshu42844/my-tiny-llm" target="_blank" rel="noopener noreferrer">Tiny GPT-Style Language Model<span class="ailab-ext" aria-hidden="true"> ↗</span><small>1.06M parameters, on Hugging Face</small></a></li></ul></nav></details></div></header><!-- ailab:header:end -->
+<main id="ailab-content" tabindex="-1" class="cv doc">
+<p class="crumb"><a href="/Code-Mind-V2/">CodeMind V2</a></p>
+<h1>Low-level design</h1>
+<nav class="tabs" aria-label="Design pages"><a href="/Code-Mind-V2/design/">System diagram</a><a href="/Code-Mind-V2/design/flow/">Flow diagrams</a><a href="/Code-Mind-V2/design/hld/">High-level design</a><a href="/Code-Mind-V2/design/lld/" aria-current=page>Low-level design</a></nav>
+<article>
+<p>Settings, formulas, classes and file formats behind CodeMind V2. For the overview, see
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/su394611-del/Code-Mind-V2/wiki/High-Level-Design">high-level design</a>.</p>
+<h2 id="1-model">1. Model</h2>
+<div class="tbl" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th scope="col">Item</th>
+<th scope="col">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Decoder</td>
+<td>28 layers, hidden size 1,536, 12 attention heads, 2 key-value heads</td>
+</tr>
+<tr>
+<td>Attention</td>
+<td>Full causal attention in every layer</td>
+</tr>
+<tr>
+<td>Feed-forward</td>
+<td>1,536 → 8,960 → 1,536, shared by the adapter experts</td>
+</tr>
+<tr>
+<td>Experts</td>
+<td>4 rank-8 adapters per layer, top-2 routing, 9,576,448 parameters in total</td>
+</tr>
+<tr>
+<td>Engram</td>
+<td>Before layers 2 and 6 (indices 1 and 5), 271,807,168 parameters, of which 268,639,936 are tables</td>
+</tr>
+<tr>
+<td>Total</td>
+<td>About 1.82B parameters</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="11-one-decoder-layer">1.1 One decoder layer</h3>
+<div class="dia" tabindex="0" role="region" aria-label="Diagram: One decoder layer"><pre class="mermaid" data-label="One decoder layer diagram">
+flowchart TB
+    IN[&quot;Hidden state h&lt;br/&gt;1,536 values per token&quot;] --&gt; Q{&quot;Layer index&lt;br/&gt;1 or 5?&quot;}
+    Q -- yes --&gt; EG[&quot;Engram update&lt;br/&gt;h = h + engram(h)&quot;]
+    Q -- no --&gt; H0[&quot;Attention input&quot;]
+    EG --&gt; H0
+    H0 --&gt; N1[&quot;RMSNorm&quot;]
+    N1 --&gt; AT[&quot;Full causal self-attention&lt;br/&gt;frozen in SFT&quot;]
+    AT --&gt; R1((&quot;+&quot;))
+    H0 -. &quot;residual&quot; .-&gt; R1
+    R1 --&gt; N2[&quot;RMSNorm&quot;]
+    N2 --&gt; UP[&quot;gate_proj and up_proj&lt;br/&gt;1,536 to 8,960, trained&quot;]
+    N2 --&gt; RO[&quot;Router&lt;br/&gt;4 scores, keep top 2&quot;]
+    UP --&gt; DN[&quot;down_proj&lt;br/&gt;8,960 to 1,536, trained&quot;]
+    UP --&gt; AD[&quot;4 rank-8 adapters&lt;br/&gt;8,960 to 8 to 1,536&quot;]
+    RO --&gt;|&quot;softmax weights&quot;| AD
+    DN --&gt; SUM((&quot;+&quot;))
+    AD --&gt; SUM
+    SUM --&gt; R2((&quot;+&quot;))
+    R1 -. &quot;residual&quot; .-&gt; R2
+    R2 --&gt; OUT[&quot;To the next layer&quot;]
+</pre></div>
+<h2 id="2-engram-memory-codemind_engrampy">2. Engram memory (<code>codemind_engram.py</code>)</h2>
+<p>An independent implementation of the Engram module from
+<a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/2601.07372">Cheng et al., 2026</a>.</p>
+<div class="dia" tabindex="0" role="region" aria-label="Diagram: Engram memory (codemind_engram.py)"><pre class="mermaid" data-label="Engram memory (codemind_engram.py) diagram">
+flowchart TB
+    ID[&quot;Token ids&quot;] --&gt; MAP[&quot;Token map&lt;br/&gt;lowercase, no accents, folded spaces&quot;]
+    MAP --&gt; G2[&quot;Last 2 tokens&quot;]
+    MAP --&gt; G3[&quot;Last 3 tokens&quot;]
+    G2 --&gt; H2[&quot;8 hash heads&quot;]
+    G3 --&gt; H3[&quot;8 hash heads&quot;]
+    H2 --&gt; T[&quot;Read 16 table rows&lt;br/&gt;32 values each&quot;]
+    H3 --&gt; T
+    T --&gt; E[&quot;Memory vector e&lt;br/&gt;512 values&quot;]
+    E --&gt; K[&quot;Key: RMSNorm(W_K e)&quot;]
+    E --&gt; V[&quot;Value: W_V e&quot;]
+    HS[&quot;Hidden state h&quot;] --&gt; QN[&quot;Query: RMSNorm(h)&quot;]
+    K --&gt; GA[&quot;Gate a, between 0 and 1&quot;]
+    QN --&gt; GA
+    GA --&gt; GV[&quot;Gated value v&quot;]
+    V --&gt; GV
+    GV --&gt; CV[&quot;RMSNorm, causal convolution, SiLU&lt;br/&gt;kernel 4, dilation 3&quot;]
+    GV --&gt; ADD((&quot;+&quot;))
+    CV --&gt; ADD
+    HS --&gt; ADD
+    ADD --&gt; NEW[&quot;Updated hidden state&quot;]
+</pre></div>
+<p>With hidden size d = 1,536:</p>
+<pre tabindex="0"><code>k = RMSNorm(W_K · e)          q = RMSNorm(h)
+s = (q · k) / √d              a = sigmoid(sign(s) · √|s|)
+v = a · (W_V · e)             h ← h + v + SiLU(Conv(RMSNorm(v)))
+</code></pre>
+<p><code>W_V</code> and the convolution start at zero, so a new Engram module changes nothing until it is trained.</p>
+<div class="tbl" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th scope="col">Setting</th>
+<th scope="col">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hash</td>
+<td>Multiply each token id by an odd constant, XOR the results, take the remainder by the table size</td>
+</tr>
+<tr>
+<td>Tables</td>
+<td>One per head, each with its own prime size just above 262,144; about 4.2 million rows per layer</td>
+</tr>
+<tr>
+<td>Row size</td>
+<td>32 values</td>
+</tr>
+<tr>
+<td>Decoding</td>
+<td>Past tokens and convolution inputs are stored by position, so the KV cache can be cut back while typing</td>
+</tr>
+<tr>
+<td>Not supported</td>
+<td>Beam search, because it reorders the cache</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3-adapter-experts-qwen_sparse_mlppy">3. Adapter experts (<code>qwen_sparse_mlp.py</code>)</h2>
+<p>For each token <code>x</code>:</p>
+<pre tabindex="0"><code>h      = act(gate(x)) * up(x)                 # shared intermediate, 8,960 values
+y      = down(h)                              # shared output
+s, idx = topk(router(x), k=2)                 # choose 2 of 4 experts
+w      = softmax(s)
+y'     = y + Σ_{e in idx} w_e · B_e(A_e(h))   # A_e: 8,960→8, B_e: 8→1,536, B_e starts at 0
+</code></pre>
+<p>All four adapters are computed and the unselected ones get weight 0. They are tiny, and this avoids
+waiting for the GPU to report group sizes.</p>
+<h2 id="4-model-classes">4. Model classes</h2>
+<div class="dia" tabindex="0" role="region" aria-label="Diagram: Model classes"><pre class="mermaid" data-label="Model classes diagram">
+classDiagram
+    class Qwen2ForCausalLM {
+        model: Qwen2Model
+        lm_head: Linear
+    }
+    class Qwen2DecoderLayer {
+        self_attn
+        mlp
+        engram
+    }
+    class SparseQwenAdapterMLP {
+        base: Qwen2MLP
+        router: Linear 1536 to 4
+        adapters: 4 rank-8 pairs
+        top_k: 2
+        forward(hidden_states)
+    }
+    class EngramConfig {
+        layer_ids: 1, 5
+        max_ngram: 3
+        heads_per_ngram: 8
+        embed_per_ngram: 256
+        table_size: 262144
+        kernel_size: 4
+        validate(num_layers)
+    }
+    class EngramTokenMap {
+        token_map
+        pad_id
+        forward(input_ids)
+    }
+    class EngramLayer {
+        table: Embedding
+        key_proj: Linear
+        value_proj: Linear
+        conv_weight
+        memory(hashes)
+        forward(hidden_states, hashes)
+    }
+    class Int8Linear {
+        qweight: int8
+        scales: float32
+        from_linear(linear)
+        prepare(dtype)
+        forward(x)
+    }
+    Qwen2ForCausalLM *-- &quot;28&quot; Qwen2DecoderLayer
+    Qwen2ForCausalLM *-- EngramTokenMap
+    Qwen2DecoderLayer *-- SparseQwenAdapterMLP
+    Qwen2DecoderLayer o-- &quot;layers 1 and 5&quot; EngramLayer
+    EngramLayer ..&gt; EngramConfig
+    SparseQwenAdapterMLP ..&gt; Int8Linear : 8-bit mode
+</pre></div>
+<p>Engram is added with forward hooks: one on the model computes the hashes, and one on each Engram layer
+adds the update. The Qwen2 code itself is not modified.</p>
+<h2 id="5-dpo-package-classes-codemind_rlhf">5. DPO package classes (<code>codemind_rlhf</code>)</h2>
+<div class="dia" tabindex="0" role="region" aria-label="Diagram: DPO package classes (codemind_rlhf)"><pre class="mermaid" data-label="DPO package classes (codemind_rlhf) diagram">
+classDiagram
+    class PipelineConfig {
+        language
+        device: DeviceConfig
+        data: DataConfig
+        gen: GenerationConfig
+        reward: RewardConfig
+        dpo: DPOConfig
+        load(path)
+    }
+    class Pipeline {
+        phase_a(records)
+        phase_b(csets)
+        phase_c(scored)
+        run()
+    }
+    class FimRecord {
+        id
+        language
+        prefix
+        suffix
+        tests
+        completion
+        prompt()
+    }
+    class CandidateGenerator {
+        generate_batch(records)
+    }
+    class CandidateSet {
+        record
+        candidates
+    }
+    class ExecutionReward {
+        score(cset)
+    }
+    class Reward {
+        static_ok
+        tests_ok
+        reward
+        passing
+    }
+    class PreferencePair {
+        preferred
+        rejected
+        to_dict()
+    }
+    Pipeline --&gt; PipelineConfig
+    Pipeline --&gt; CandidateGenerator : phase A
+    Pipeline --&gt; ExecutionReward : phase B
+    Pipeline ..&gt; PreferencePair : phase C
+    CandidateGenerator ..&gt; CandidateSet
+    CandidateSet *-- FimRecord
+    ExecutionReward ..&gt; Reward
+    PreferencePair *-- FimRecord
+</pre></div>
+<h2 id="6-prompt-format">6. Prompt format</h2>
+<pre tabindex="0"><code>&lt;|repo_name|&gt;{repository}
+&lt;|file_sep|&gt;{other file}
+{its code}
+&lt;|file_sep|&gt;{current file}
+&lt;|fim_prefix|&gt;{before}&lt;|fim_suffix|&gt;{after}&lt;|fim_middle|&gt;
+</code></pre>
+<p>The repository part is used in training and is added only while it fits in the 12,000-token limit.
+The benchmarks used only the last line, so every model saw the same plain prompt.</p>
+<h2 id="7-data-formats">7. Data formats</h2>
+<div class="dia" tabindex="0" role="region" aria-label="Diagram: Data formats"><pre class="mermaid" data-label="Data formats diagram">
+erDiagram
+    SFT_EXAMPLE ||--o{ REPO_FILE : &quot;repo_context&quot;
+    SFT_EXAMPLE {
+        string prefix
+        string middle
+        string suffix
+        string language
+        string fim_mode
+        string source
+        string source_repo
+        string source_path
+    }
+    REPO_FILE {
+        string path
+        string code
+    }
+    FIM_RECORD ||--o| PREFERENCE_PAIR : &quot;gives at most one&quot;
+    FIM_RECORD {
+        string id
+        string language
+        string prefix
+        string suffix
+        list tests
+        string completion
+    }
+    PREFERENCE_PAIR {
+        string preferred
+        string rejected
+        float preferred_reward
+        float rejected_reward
+    }
+</pre></div>
+<p>The diagram shows the fields in memory; both kinds of record are stored as JSON Lines, one per line.</p>
+<h2 id="8-sft-settings">8. SFT settings</h2>
+<div class="tbl" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th scope="col">Setting</th>
+<th scope="col">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Start</td>
+<td>CodeMind V1 (after DPO), switched to full attention</td>
+</tr>
+<tr>
+<td>Data</td>
+<td>241,640 examples: 79,914 Python, 45,254 Java, 89,171 JavaScript, 27,301 TypeScript</td>
+</tr>
+<tr>
+<td>Trained</td>
+<td>Feed-forward layers, routers, adapters and Engram: 1,437,438,656 parameters</td>
+</tr>
+<tr>
+<td>Frozen</td>
+<td>Attention, embeddings and normalization</td>
+</tr>
+<tr>
+<td>Schedule</td>
+<td>15,000 steps of 16 examples (2 × 8 accumulation), 500 warm-up steps, cosine decay to 10%</td>
+</tr>
+<tr>
+<td>Learning rates</td>
+<td>Feed-forward 2e-5; routers, adapters and Engram projections 1e-4; Engram tables 5e-4</td>
+</tr>
+<tr>
+<td>Optimizer</td>
+<td>AdamW, β (0.9, 0.95), gradient clipping at 1.0, DeepSpeed ZeRO-2, bf16</td>
+</tr>
+<tr>
+<td>Weight decay</td>
+<td>0.1 on the feed-forward weights, none on routers, adapters or Engram</td>
+</tr>
+<tr>
+<td>Loss</td>
+<td>Cross-entropy on the missing code and end token, plus 0.01 × router balance loss</td>
+</tr>
+<tr>
+<td>Memory savings</td>
+<td>Gradient checkpointing; only the scored positions (at most 1,024) reach the output layer</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="9-dpo-settings">9. DPO settings</h2>
+<div class="tbl" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th scope="col">Setting</th>
+<th scope="col">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Problems</td>
+<td>600 Python (KodCode); 386 Java, 397 JavaScript, 390 TypeScript (MBPP in MultiPL-E)</td>
+</tr>
+<tr>
+<td>Left out</td>
+<td>All HumanEval problems</td>
+</tr>
+<tr>
+<td>Sampling</td>
+<td>16 answers, temperature 0.9, top-p 0.95, up to 320 tokens</td>
+</tr>
+<tr>
+<td>Scores</td>
+<td>Tests pass 1.0, tests fail 0.1, does not parse 0.0</td>
+</tr>
+<tr>
+<td>Pairs</td>
+<td>816: 196 Python, 168 Java, 225 JavaScript, 227 TypeScript; 775 for training, 41 held out</td>
+</tr>
+<tr>
+<td>Objective</td>
+<td>DPO, β = 0.1, against the frozen SFT model</td>
+</tr>
+<tr>
+<td>Optimizer</td>
+<td>AdamW, learning rate 5e-6, 16 pairs per update</td>
+</tr>
+<tr>
+<td>Precision</td>
+<td>Trained weights in 32-bit, reference in bf16</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="10-8-bit-weights-codemind_int8py">10. 8-bit weights (<code>codemind_int8.py</code>)</h2>
+<div class="tbl" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th scope="col">Setting</th>
+<th scope="col">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Converted</td>
+<td>Attention and feed-forward projections: 196 matrices</td>
+</tr>
+<tr>
+<td>Format</td>
+<td>Symmetric 8-bit integers with one scale per 64 weights</td>
+</tr>
+<tr>
+<td>Kept as they are</td>
+<td>Engram, routers, adapters, embeddings and normalization</td>
+</tr>
+<tr>
+<td>When</td>
+<td>At load time, after the experts and Engram are in place</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="11-model-files">11. Model files</h2>
+<p>Both versions use the same layout. The published DPO version stores <code>base/</code> in 32-bit.</p>
+<div class="tbl" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th scope="col">File</th>
+<th scope="col">Content</th>
+<th scope="col">Size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>base/model.safetensors</code></td>
+<td>Trained Qwen2 weights</td>
+<td>3.09 GB (SFT, bf16) or 6.17 GB (published DPO, 32-bit)</td>
+</tr>
+<tr>
+<td><code>moe.safetensors</code></td>
+<td>Routers and adapter experts, 32-bit</td>
+<td>38 MB</td>
+</tr>
+<tr>
+<td><code>engram.safetensors</code></td>
+<td>Tables, projections, hash constants and token map, 32-bit</td>
+<td>1.09 GB</td>
+</tr>
+</tbody>
+</table></div>
+</article>
+</main>
+<!-- ailab:footer:start --><footer class="ailab-footer"><section class="ailab-wrap ailab-invite" aria-labelledby="ailab-invite-title"><div class="ailab-invite-copy"><p class="ailab-group-label">Open to collaboration</p><h2 class="ailab-invite-title" id="ailab-invite-title">Let’s build the next experiment together</h2><p class="ailab-invite-text">I invite researchers, engineers, and open-source contributors worldwide to collaborate on AI research, from sparse Mixture-of-Experts models and retrieval to agents and efficient training on consumer-grade and cloud GPUs.</p><p class="ailab-invite-text">I welcome inquiries about AI/ML engineering and research roles.</p></div><div class="ailab-invite-actions"><a class="ailab-invite-cta is-primary" href="/contact.html">Propose a collaboration <span aria-hidden="true">→</span></a><a class="ailab-invite-cta" href="/contact.html">Recruiter inquiries <span aria-hidden="true">→</span></a></div></section><div class="ailab-wrap ailab-footer-grid" data-columns="2"><div class="ailab-footer-brand"><a class="ailab-wordmark" href="/" aria-label="SS AI Lab home">SS <span aria-hidden="true">✳</span></a><p class="ailab-footer-about">Sudhanshu Shukla&#x27;s AI Lab: hands-on engineering and research on language models, retrieval, agents, training and inference.</p><p class="ailab-footer-note">Third-party notice. Codex is a trademark of OpenAI. Cursor is a trademark of Anysphere, Inc. CodeMind V2 has not been compared with either tool. <strong>Fill-in-the-Middle (FIM) research paper</strong> · Bavarian et al. (2022). <cite><a href="https://arxiv.org/abs/2207.14255">Efficient Training of Language Models to Fill in the Middle</a></cite>. <strong>Engram conditional memory research paper</strong> · Cheng et al. (2026). <cite><a href="https://arxiv.org/abs/2601.07372">Conditional Memory via Scalable Lookup: A New Axis of Sparsity for Large Language Models</a></cite>.</p></div><nav class="ailab-footer-col ailab-col-projects" aria-label="Projects"><p class="ailab-group-label">Projects</p><ul><li><a href="/MedSparse-Healthcare-LLM-From-Scratch/">MedSparse Healthcare LLM</a></li><li><a href="/RAG-service/">Multi-Tenant RAG Service</a></li><li><a href="/Multi-agents-using-LangGraph/">Multi-Agent Workflows with LangGraph</a></li><li><a href="/Pre-training-and-Fine-tuning/">LLM Fine-Tuning &amp; Preference Optimization</a></li><li><a href="/Distributed-Data-Parallel-Processing/">Distributed LLM Training with PyTorch DDP</a></li><li><a href="/Parallel-LLM-Inference/">Parallel LLM Batch Inference</a></li><li><a href="/LLM-from-scratch/">Transformer Encoder from Scratch</a></li><li><a href="/Full-Fine-Training-Pre-Training-Mid-Training/">DistilBERT Full vs. Frozen Fine-Tuning</a></li><li><a href="/Transformers-Training/">Transformer Training &amp; Model Evaluation</a></li><li><a href="/Stock-market-trading-Application-using-MCP-langchain-langgraph/">MCP &amp; LangGraph Market Simulation</a></li><li><a href="https://huggingface.co/sudhanshu42844/my-tiny-llm" target="_blank" rel="noopener noreferrer">Tiny GPT-Style Language Model<span class="ailab-ext" aria-hidden="true"> ↗</span></a></li></ul></nav><nav class="ailab-footer-col ailab-col-lab" aria-label="AI Lab pages"><p class="ailab-group-label">AI Lab</p><ul><li><a href="/">AI Lab home</a></li><li><a href="/research/">Research</a></li><li><a href="/playground/">Model playground</a></li><li><a href="/codemind/">CodeMind</a></li><li><a href="/Code-Mind-V2/" aria-current="page">CodeMind V2</a></li><li><a href="/oncotrace/">OncoTrace</a></li><li><a href="/contact.html">Contact</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/sitemap.xml">Sitemap</a></li></ul></nav><nav class="ailab-footer-col" aria-label="Elsewhere"><p class="ailab-group-label">Elsewhere</p><ul><li><a href="https://github.com/su394611-del" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a></li><li><a href="https://huggingface.co/sudhanshu42844" target="_blank" rel="noopener noreferrer">Hugging Face <span aria-hidden="true">↗</span></a></li><li><a href="https://pypi.org/project/medsparse-playground/" target="_blank" rel="noopener noreferrer">PyPI: medsparse-playground <span aria-hidden="true">↗</span></a></li></ul></nav></div><div class="ailab-wrap ailab-footer-bottom"><p>© 2026 Sudhanshu Shukla. Source code is Apache-2.0 unless a repository says otherwise; see each repository for third-party notices.</p><div class="ailab-footer-actions"><span class="ailab-privacy-slot" data-privacy-settings></span><a class="ailab-top-link" href="/feed.xml" type="application/rss+xml"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="5" cy="19" r="2" fill="currentColor"/><path d="M3 10a11 11 0 0 1 11 11M3 4a17 17 0 0 1 17 17" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg> RSS Feed</a><a class="ailab-top-link" href="#ailab-top">Back to top <span aria-hidden="true">↑</span></a></div></div></footer><!-- ailab:footer:end -->
+</body>
+</html>
