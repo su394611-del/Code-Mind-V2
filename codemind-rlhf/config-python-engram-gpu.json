@@ -1,0 +1,39 @@
+{
+  "language": "python",
+  "device": {
+    "device": "cuda",
+    "mixed_precision": "bf16"
+  },
+  "data": {
+    "source": "local",
+    "jsonl_path": "data/fim-python-he.jsonl",
+    "languages": [
+      "python"
+    ],
+    "samples_per_prompt": 8,
+    "test_timeout_s": 20,
+    "max_train_records": 600,
+    "seed": 2026
+  },
+  "gen": {
+    "model_name_or_path": "../codemind/checkpoints/codemind_sft_engram/final",
+    "batch_size": 32,
+    "max_new_tokens": 256,
+    "max_prompt_tokens": 1536,
+    "device": "auto"
+  },
+  "reward": {
+    "mode": "exec"
+  },
+  "dpo": {
+    "sft_checkpoint": "../codemind/checkpoints/codemind_sft_engram/final",
+    "beta": 0.1,
+    "lr": 5e-06,
+    "epochs": 2,
+    "per_device_batch": 4,
+    "gradient_accum": 4,
+    "max_length": 768,
+    "output_dir": "../codemind/checkpoints/codemind-dpo-engram",
+    "optim": "adamw_torch"
+  }
+}

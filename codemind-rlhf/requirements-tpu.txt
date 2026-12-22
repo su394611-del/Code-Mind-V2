@@ -1,0 +1,9 @@
+# TPU VM (v6e, Ubuntu 22.04, Python 3.10). Install with:
+#   pip install -r requirements-tpu.txt -f https://storage.googleapis.com/libtpu-releases/index.html
+torch==2.9.0
+torch_xla[tpu]==2.9.0
+transformers==5.20.2   # the SFT checkpoint was saved with 5.20.2 (hybrid sliding-window config)
+trl==1.14.2
+datasets
+accelerate
+pytest

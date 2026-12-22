@@ -1,0 +1,21 @@
+{
+  "language": "all",
+  "device": { "device": "tpu", "num_tpu_cores": 8, "mixed_precision": "bf16" },
+  "data": {
+    "source": "local",
+    "jsonl_path": "data/fim-python.jsonl",
+    "languages": ["python", "java", "javascript", "typescript"],
+    "samples_per_prompt": 4,
+    "max_train_records": 500,
+    "seed": 2026
+  },
+  "gen":  { "model_name_or_path": "C:/HF_Projects/1/2/7/codemind/checkpoints/codemind_sft/final/base" },
+  "reward": { "mode": "fast" },
+  "dpo": {
+    "sft_checkpoint": "C:/HF_Projects/1/2/7/codemind/checkpoints/codemind_sft/final/base",
+    "beta": 0.1,
+    "lr": 5e-6,
+    "epochs": 2,
+    "output_dir": "checkpoints/codemind-dpo"
+  }
+}

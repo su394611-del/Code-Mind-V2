@@ -1,0 +1,23 @@
+# Secrets
+.env
+.env.*
+*.pem
+*.key
+*credentials*
+*accessKeys*.csv
+
+# Datasets, generated pairs, weights and run output
+codemind/data/
+codemind/checkpoints/
+codemind-rlhf/data/*.jsonl
+!codemind-rlhf/data/synthetic.jsonl
+codemind-rlhf/runs/
+codemind-rlhf/models/
+backup_before_*/
+*.safetensors
+*.gguf
+*.pt
+*.log
+
+__pycache__/
+*.pyc

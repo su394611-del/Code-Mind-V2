@@ -1,0 +1,19 @@
+# Generated / large data files — commit the schema + a sample, not 542 MB
+data/fim-python.jsonl
+data/fim-public.jsonl
+data/fim-*.jsonl
+data/dpo_pairs*.jsonl
+!data/synthetic.jsonl
+!data/README.md
+
+# Checkpoints and logs
+checkpoints/
+runs/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# OS
+.DS_Store

@@ -1,0 +1,43 @@
+{
+  "device": {
+    "device": "tpu",
+    "num_tpu_cores": 8,
+    "mixed_precision": "bf16"
+  },
+  "data": {
+    "source": "local",
+    "jsonl_path": "data/codemind-fim.jsonl",
+    "languages": ["python", "java", "javascript", "typescript"],
+    "samples_per_prompt": 6,
+    "test_timeout_s": 15,
+    "max_train_records": 20000,
+    "seed": 2026
+  },
+  "gen": {
+    "model_name_or_path": "",
+    "batch_size": 32,
+    "max_new_tokens": 512,
+    "temperature": 0.9,
+    "top_p": 0.95,
+    "do_sample": true
+  },
+  "reward": {
+    "python_runner": "python -m pytest {test} -q",
+    "java_runner": "java {test}",
+    "javascript_runner": "node {test}",
+    "typescript_runner": "npx ts-node {test}",
+    "include_static_check": true
+  },
+  "dpo": {
+    "policy_name_or_path": "",
+    "ref_name_or_path": "",
+    "beta": 0.1,
+    "lr": 5e-6,
+    "epochs": 2,
+    "per_device_batch": 4,
+    "gradient_accum": 4,
+    "max_length": 2048,
+    "output_dir": "checkpoints/codemind-dpo",
+    "logging_dir": "checkpoints/logs"
+  }
+}

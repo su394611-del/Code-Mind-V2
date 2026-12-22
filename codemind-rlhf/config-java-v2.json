@@ -1,0 +1,39 @@
+{
+  "language": "java",
+  "device": {
+    "device": "cuda",
+    "mixed_precision": "bf16"
+  },
+  "data": {
+    "source": "local",
+    "jsonl_path": "data/dpo-v2-java.jsonl",
+    "languages": [
+      "java"
+    ],
+    "samples_per_prompt": 16,
+    "test_timeout_s": 15,
+    "max_train_records": 2000,
+    "seed": 2026
+  },
+  "gen": {
+    "model_name_or_path": "../codemind/checkpoints/codemind_sft_engram/final",
+    "batch_size": 16,
+    "max_new_tokens": 320,
+    "max_prompt_tokens": 1536,
+    "device": "auto"
+  },
+  "reward": {
+    "mode": "exec"
+  },
+  "dpo": {
+    "sft_checkpoint": "../codemind/checkpoints/codemind_sft_engram/final",
+    "beta": 0.1,
+    "lr": 5e-06,
+    "epochs": 2,
+    "per_device_batch": 4,
+    "gradient_accum": 4,
+    "max_length": 1536,
+    "output_dir": "../codemind/checkpoints/codemind-dpo-v2",
+    "optim": "adamw_torch"
+  }
+}

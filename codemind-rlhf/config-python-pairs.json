@@ -1,0 +1,27 @@
+{
+  "device": {
+    "device": "cpu"
+  },
+  "data": {
+    "source": "local",
+    "jsonl_path": "data/fim-python.jsonl",
+    "languages": [
+      "python"
+    ],
+    "samples_per_prompt": 4,
+    "test_timeout_s": 8,
+    "max_train_records": 120,
+    "seed": 2026
+  },
+  "gen": {
+    "model_name_or_path": ""
+  },
+  "reward": {
+    "python_runner": "python -m pytest {test} -q",
+    "mode": "fast"
+  },
+  "dpo": {
+    "policy_name_or_path": "",
+    "ref_name_or_path": ""
+  }
+}

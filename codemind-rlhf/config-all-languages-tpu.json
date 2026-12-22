@@ -1,0 +1,39 @@
+{
+  "language": "all",
+  "device": {
+    "device": "tpu",
+    "num_tpu_cores": 8,
+    "mixed_precision": "bf16"
+  },
+  "data": {
+    "source": "local",
+    "jsonl_path": "data/fim-python.jsonl",
+    "languages": [
+      "python",
+      "java",
+      "javascript",
+      "typescript"
+    ],
+    "samples_per_prompt": 4,
+    "max_train_records": 500,
+    "seed": 2026
+  },
+  "gen": {
+    "model_name_or_path": "models/final/base",
+    "batch_size": 16,
+    "max_new_tokens": 256,
+    "prompt_bucket": 256,
+    "device": "auto"
+  },
+  "reward": {
+    "mode": "fast"
+  },
+  "dpo": {
+    "sft_checkpoint": "models/final/base",
+    "beta": 0.1,
+    "lr": 5e-06,
+    "epochs": 2,
+    "output_dir": "checkpoints/codemind-dpo",
+    "optim": "adafactor"
+  }
+}

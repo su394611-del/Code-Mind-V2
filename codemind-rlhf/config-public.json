@@ -1,0 +1,17 @@
+{
+  "device": { "device": "cpu", "mixed_precision": "fp16" },
+  "data": {
+    "source": "local",
+    "jsonl_path": "data/fim-public.jsonl",
+    "languages": ["python", "java", "javascript", "typescript"],
+    "samples_per_prompt": 4,
+    "test_timeout_s": 8,
+    "max_train_records": 40,
+    "seed": 2026
+  },
+  "gen":  { "model_name_or_path": "" },
+  "reward": {
+    "python_runner": "python -m pytest {test} -q"
+  },
+  "dpo":  { "policy_name_or_path": "", "ref_name_or_path": "" }
+}

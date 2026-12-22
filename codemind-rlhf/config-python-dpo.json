@@ -1,0 +1,26 @@
+{
+  "device": { "device": "tpu", "num_tpu_cores": 8, "mixed_precision": "bf16" },
+  "data": {
+    "source": "local",
+    "jsonl_path": "data/fim-python.jsonl",
+    "languages": ["python"],
+    "samples_per_prompt": 4,
+    "test_timeout_s": 10,
+    "max_train_records": 400,
+    "seed": 2026
+  },
+  "gen":  { "model_name_or_path": "" },
+  "reward": { "python_runner": "python -m pytest {test} -q" },
+  "dpo":  {
+    "policy_name_or_path": "",
+    "ref_name_or_path": "",
+    "beta": 0.1,
+    "lr": 5e-6,
+    "epochs": 2,
+    "per_device_batch": 4,
+    "gradient_accum": 4,
+    "max_length": 2048,
+    "output_dir": "checkpoints/codemind-dpo-python",
+    "logging_dir": "checkpoints/logs-python"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "device": { "device": "cpu", "mixed_precision": "fp16" },
+  "data": { "source": "synthetic", "max_train_records": 12, "seed": 2026 },
+  "gen":  { "model_name_or_path": "" },
+  "reward": {},
+  "dpo":  { "policy_name_or_path": "", "ref_name_or_path": "" }
+}

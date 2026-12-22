@@ -1,0 +1,9 @@
+# CodeMind RLHF pipeline
+transformers>=4.40
+torch>=2.3
+datasets>=2.16
+trl>=0.8
+# Optional: TPU
+# torch-xla[tpu]>=2.4
+# Optional: real-model candidate generation
+# sentencepiece>=0.2.0
