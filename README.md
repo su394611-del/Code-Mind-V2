@@ -25,3 +25,9 @@ Keep the two folders side by side: `codemind-rlhf` imports the model code from `
 The V2 shell scripts expect both folders under `/root` on the training machine.
 
 Datasets, model weights and run logs are not in this repository.
+
+## License
+
+**Non-commercial use only.** The code is available under the [PolyForm Noncommercial License 1.0.0](LICENSE). Research, study, personal projects and use by educational and other non-commercial organisations are allowed; commercial use is not.
+
+CodeMind V2 was trained with data that includes KodCode-V1, which is licensed for non-commercial use. The base model, datasets and other third-party material keep their own licences; see [NOTICE](NOTICE).

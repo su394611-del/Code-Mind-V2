@@ -1,0 +1,8 @@
+Required Notice: Copyright 2026 Sudhanshu Shukla (https://github.com/su394611-del/Code-Mind-V2)
+
+Third-party material keeps its own licence and is not relicensed here:
+- Base model: Qwen/Qwen2.5-Coder-1.5B, Apache License 2.0.
+- codemind/offline/codemind_engram.py follows the Engram paper (arXiv:2601.07372)
+  and the official demo at https://github.com/deepseek-ai/Engram; any material from
+  that demo stays under its original licence.
+- Datasets are not included in this repository. Each one keeps its own terms.
