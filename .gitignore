@@ -7,7 +7,9 @@
 *accessKeys*.csv
 
 # Datasets, generated pairs, weights and run output
-codemind/data/
+codemind/data/*
+!codemind/data/*.py
+*accessKeys*
 codemind/checkpoints/
 codemind-rlhf/data/*.jsonl
 !codemind-rlhf/data/synthetic.jsonl

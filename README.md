@@ -10,6 +10,7 @@ Website: [su394611-del.github.io/Code-Mind-V2](https://su394611-del.github.io/Co
 
 | Folder | Contents |
 |---|---|
+| [`codemind/data`](codemind/data) | Download scripts for the training and benchmark datasets |
 | [`codemind/offline`](codemind/offline) | Corpus building, SFT, Engram memory, sparse MoE, INT8 and local inference |
 | [`codemind-rlhf`](codemind-rlhf) | DPO pair generation, test-based rewards, DPO training and benchmarks |
 
@@ -19,6 +20,7 @@ Keep the two folders side by side: `codemind-rlhf` imports the model code from `
 
 | Step | Script |
 |---|---|
+| Download the source datasets | `codemind/data/download_stack_v2.py`, `codemind/data/download_v2_datasets.py` |
 | Build the V2 SFT corpus | `codemind/offline/build_v2_sft_corpus.py` |
 | SFT | `codemind/offline/run_sft_v2.sh` |
 | DPO | `codemind-rlhf/run_dpo_v2.sh` |
