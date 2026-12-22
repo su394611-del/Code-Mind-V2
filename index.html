@@ -27,8 +27,8 @@
 <h1 id="t">CodeMind V2</h1>
 <p class="say">Fills the gap in your code, on your own machine.</p>
 <p class="more">A 1.8B-parameter completion model for Python, Java, JavaScript and TypeScript. It reads the code before and after your cursor and writes what is missing. Your code stays on your computer.</p>
-<div class="go"><a class="first" href="https://github.com/su394611-del/Code-Mind-V2" rel="noopener noreferrer" target="_blank">Get the code on GitHub</a><a href="#results">See the results</a></div>
-<p class="terms"><strong>Source-available</strong>, for non-commercial use. Release date: <time datetime="2026-12-23">23 December 2026</time>. The weights are not published yet.</p>
+<div class="go"><a class="first" href="https://huggingface.co/sudhanshu42844/codemind-v2-1.5b-dpo" rel="noopener noreferrer" target="_blank">Get the model</a><a href="https://github.com/su394611-del/Code-Mind-V2" rel="noopener noreferrer" target="_blank">Code on GitHub</a><a href="#results">See the results</a></div>
+<p class="terms"><strong>Source-available</strong>, for non-commercial use. Released <time datetime="2026-12-23">23 December 2026</time>. <a href="release/">Read the release page</a>.</p>
 </div>
 <figure class="ed"><div class="ed-bar"><span>cart.py</span><span>offline</span></div>
 <pre tabindex="0" aria-label="Example code with a filled gap"><code><span class="l">def cart_total(items, discount=0.0):</span><span class="l">    total = 0.0</span><span class="l">    for item in items:</span><span class="l gap"><span>        price = item.price * item.quantity</span></span><span class="l gap"><span>        total += price * (1 - discount)</span></span><span class="l">    return round(total, 2)</span></code></pre>
@@ -40,7 +40,7 @@
 <p class="intro">On 1,000 gaps from repositories kept out of training, CodeMind V2 wrote the exact missing code 32.4% of the time. The model it is built on, Qwen2.5-Coder-1.5B, managed 28.1%.</p>
 <ul class="key"><li>CodeMind V2</li><li>Qwen2.5-Coder-1.5B</li></ul>
 <ul class="bars"><li><span class="who">All gaps<small>1,000 gaps</small></span><div><div class="bar v2" role="img" aria-label="CodeMind V2 32.4%"><i style="width:64.8%"></i><span>32.4%</span></div><div class="bar" role="img" aria-label="Qwen2.5-Coder-1.5B 28.1%"><i style="width:56.2%"></i><span>28.1%</span></div></div></li><li><span class="who">One-line gaps<small>529 gaps</small></span><div><div class="bar v2" role="img" aria-label="CodeMind V2 45.0%"><i style="width:90.0%"></i><span>45.0%</span></div><div class="bar" role="img" aria-label="Qwen2.5-Coder-1.5B 37.2%"><i style="width:74.4%"></i><span>37.2%</span></div></div></li><li><span class="who">JavaScript<small>250 gaps</small></span><div><div class="bar v2" role="img" aria-label="CodeMind V2 37.2%"><i style="width:74.4%"></i><span>37.2%</span></div><div class="bar" role="img" aria-label="Qwen2.5-Coder-1.5B 27.2%"><i style="width:54.4%"></i><span>27.2%</span></div></div></li><li><span class="who">Java<small>250 gaps</small></span><div><div class="bar v2" role="img" aria-label="CodeMind V2 34.8%"><i style="width:69.6%"></i><span>34.8%</span></div><div class="bar" role="img" aria-label="Qwen2.5-Coder-1.5B 32.4%"><i style="width:64.8%"></i><span>32.4%</span></div></div></li><li><span class="who">TypeScript<small>250 gaps</small></span><div><div class="bar v2" role="img" aria-label="CodeMind V2 32.8%"><i style="width:65.6%"></i><span>32.8%</span></div><div class="bar" role="img" aria-label="Qwen2.5-Coder-1.5B 27.6%"><i style="width:55.2%"></i><span>27.6%</span></div></div></li><li><span class="who">Python<small>250 gaps</small></span><div><div class="bar v2" role="img" aria-label="CodeMind V2 24.8%"><i style="width:49.6%"></i><span>24.8%</span></div><div class="bar" role="img" aria-label="Qwen2.5-Coder-1.5B 25.2%"><i style="width:50.4%"></i><span>25.2%</span></div></div></li></ul>
-<p class="note">Exact match; higher is better. Bars run from 0 to 50%. The overall difference is statistically significant (p = 0.002). These repositories were also used to choose between V2 versions, so treat this as a development result. On Real-FIM-Eval, a separate test of 1,600 real commits, the two are tied on exact match (3.5% against 4.1%, p = 0.28).</p>
+<p class="note"><strong>These scores are for the fine-tuned (SFT) version.</strong> The published weights are the two-pass DPO version, which scored 31.6% on all gaps. Exact match; higher is better. Bars run from 0 to 50%. The overall difference is statistically significant (p = 0.002). These repositories were also used to choose between V2 versions, so treat this as a development result. On Real-FIM-Eval, a separate test of 1,600 real commits, the two are tied on exact match (3.5% against 4.1%, p = 0.28).</p>
 <div class="weak"><h3>It is not the model for writing whole functions</h3><p>On 400 Python problems from KodCode, V2 solved 12.8% and Qwen2.5-Coder-1.5B solved 44.0%. V2 tends to stop after one line. Use it to complete code, not to generate it from a description. <a href="/codemind/v2/#functions">Why this happens</a></p></div>
 </section>
 
@@ -56,7 +56,7 @@
 </section>
 
 <section class="sec" id="code"><h2>Read and run the code</h2>
-<p class="intro">The repository has the full pipeline: building the corpus, fine-tuning, preference training and benchmarking. You need your own training data and a GPU to train; the V2 weights are not published yet.</p>
+<p class="intro">The repository has the full pipeline: building the corpus, fine-tuning, preference training and benchmarking. You need your own training data and a GPU to train. To use the model without training, <a href="https://huggingface.co/sudhanshu42844/codemind-v2-1.5b-dpo" rel="noopener noreferrer" target="_blank">download the weights</a> and follow the <a href="release/#use">setup steps</a>.</p>
 <pre class="cmd" tabindex="0" aria-label="Clone command">git clone https://github.com/su394611-del/Code-Mind-V2.git</pre>
 <div class="tbl" tabindex="0" role="region" aria-label="Main scripts"><table><thead><tr><th scope="col">To do this</th><th scope="col">Start here</th></tr></thead><tbody>
 <tr><td>Build the training corpus</td><td><code>codemind/offline/build_v2_sft_corpus.py</code></td></tr>
@@ -66,7 +66,7 @@
 </section>
 
 <section class="sec" id="license"><h2>Source-available now, open source next</h2>
-<div class="lic"><div><h3>CodeMind V2</h3><p>You can read, run and change it for research, study and other non-commercial purposes. Commercial use is not allowed, because its preference training used KodCode, a dataset licensed for non-commercial use. The code is under the <a href="https://github.com/su394611-del/Code-Mind-V2/blob/main/LICENSE" rel="noopener noreferrer" target="_blank">PolyForm Noncommercial License 1.0.0</a>.</p></div>
+<div class="lic"><div><h3>CodeMind V2</h3><p>You can read, run and change it for research, study and other non-commercial purposes. Commercial use is not allowed, because its preference training used KodCode, a dataset licensed for non-commercial use. The code is under the <a href="https://github.com/su394611-del/Code-Mind-V2/blob/main/LICENSE" rel="noopener noreferrer" target="_blank">PolyForm Noncommercial License 1.0.0</a>, and the weights are under CC BY-NC 4.0.</p></div>
 <div><h3>CodeMind V2.1</h3><p>The next version will be fully open source.</p></div></div>
 </section>
 

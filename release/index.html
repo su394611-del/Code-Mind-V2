@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CodeMind V2 is released</title>
+<meta name="description" content="CodeMind V2 1.5B DPO is on Hugging Face: offline code completion for Python, Java, JavaScript and TypeScript, for non-commercial use.">
+<link rel="canonical" href="https://su394611-del.github.io/Code-Mind-V2/release/"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><meta property="og:type" content="website"><meta property="og:url" content="https://su394611-del.github.io/Code-Mind-V2/release/"><meta property="og:title" content="CodeMind V2 is released"><meta property="og:description" content="Offline code completion with weights you can download, for non-commercial use."><meta property="og:image" content="https://su394611-del.github.io/assets/social-preview.png">
+<meta name="theme-color" content="#070e1c">
+<style>
+:root{--bg:#070e1c;--panel:#0e1c31;--panel-2:#122338;--edge:#2b4360;--text:#eef5ff;--muted:#aabed5;--dim:#8ba3bd;--fill:#7be2f0;--warn:#ffd37a;--focus:#95eaff;
+--mono:ui-monospace,"Cascadia Code","SF Mono",Menlo,Consolas,monospace;color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+.cv{max-width:1080px;margin:0 auto;padding:clamp(36px,6vw,72px) 20px 40px}
+.cv a{color:var(--fill)}
+.cv a:focus-visible,.cv [tabindex]:focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:4px}
+.cv h1,.cv h2,.cv h3{line-height:1.12;letter-spacing:-.02em;text-wrap:balance;margin:0}
+.cv h2{font-size:clamp(26px,3.6vw,38px)}
+.cv h3{font-size:18px;letter-spacing:-.01em}
+.cv p{margin:0;color:var(--muted)}
+.cv strong{color:var(--text)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(28px,5vw,60px);align-items:center}
+.hero h1{font-size:clamp(42px,7vw,76px)}
+.hero .say{margin-top:14px;font-size:clamp(20px,2.4vw,26px);line-height:1.3;color:var(--text);text-wrap:balance}
+.hero .more{margin-top:16px;font-size:17px;max-width:34em}
+.terms{margin-top:18px!important;font-size:14.5px}
+.go{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.cv .go a{display:inline-flex;align-items:center;min-height:46px;padding:10px 18px;border-radius:10px;border:1px solid #3c5975;background:var(--panel-2);color:var(--text);font-weight:750;font-size:14.5px;text-decoration:none}
+.cv .go a.first{background:var(--fill);border-color:var(--fill);color:#06111f}
+.cv .go a:hover{border-color:var(--fill)}
+.ed{margin:0;border:1px solid var(--edge);border-radius:14px;background:#0a1626;overflow:hidden;box-shadow:0 24px 60px -30px #000}
+.ed-bar{display:flex;justify-content:space-between;gap:12px;padding:11px 16px;border-bottom:1px solid var(--edge);font:13px var(--mono);color:var(--dim)}
+.ed pre{margin:0;padding:18px 0;overflow-x:auto;font:14px/1.75 var(--mono);color:#c9d8e8}
+.ed code{display:block;min-width:max-content;font:inherit}
+.ed .l{display:block;padding:0 18px}
+.ed .gap{background:rgba(123,226,240,.13);box-shadow:inset 3px 0 var(--fill);color:var(--fill)}
+.ed .gap span{animation:fill .5s ease-out both}
+.ed .gap+.gap span{animation-delay:.35s}
+@keyframes fill{from{opacity:0;clip-path:inset(0 100% 0 0)}to{opacity:1;clip-path:inset(0)}}
+.ed figcaption{padding:11px 16px;border-top:1px solid var(--edge);font-size:13px;color:var(--dim)}
+.jump{display:flex;flex-wrap:wrap;gap:4px 22px;margin:clamp(36px,5vw,56px) 0 0;padding:14px 0;border-block:1px solid var(--edge)}
+.cv .jump a{display:inline-flex;align-items:center;min-height:36px;color:var(--muted);font-size:14.5px;font-weight:650;text-decoration:none}
+.cv .jump a:hover{color:var(--fill)}
+.sec{padding-top:clamp(52px,8vw,92px)}
+.sec>.intro{margin-top:14px;max-width:44em;font-size:17px}
+.bars{margin:28px 0 0;padding:0;list-style:none;display:grid;gap:20px}
+.bars li{display:grid;grid-template-columns:170px minmax(0,1fr);gap:8px 22px;align-items:center}
+.bars .who{font-weight:700}
+.bars small{display:block;font-weight:400;font-size:13px;color:var(--dim)}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 58px;gap:12px;align-items:center;font-size:14.5px;font-variant-numeric:tabular-nums}
+.bar+.bar{margin-top:6px;color:var(--dim)}
+.bar i{display:block;height:14px;border-radius:0 4px 4px 0;background:#5b6f86}
+.bar.v2{font-weight:750}.bar.v2 i{background:var(--fill)}
+.key{display:flex;flex-wrap:wrap;gap:6px 22px;margin:26px 0 0;padding:0;list-style:none;font-size:14px;color:var(--muted)}
+.key li::before{content:"";display:inline-block;width:12px;height:12px;margin-right:8px;border-radius:3px;background:#5b6f86;vertical-align:-1px}
+.key li:first-child::before{background:var(--fill)}
+.note{margin-top:20px!important;max-width:52em;font-size:14px;color:var(--dim)!important}
+.weak{margin-top:34px;padding:22px 24px;border:1px solid #6b5426;border-radius:14px;background:#211d1c}
+.weak h3{color:#ffe2a0}.weak p{margin-top:8px;color:#e3d3ad;max-width:52em}.weak a{color:var(--warn)}
+.parts{margin:28px 0 0;padding:0;list-style:none;border-top:1px solid var(--edge)}
+.parts li{display:grid;grid-template-columns:250px minmax(0,1fr);gap:6px 32px;padding:20px 0;border-bottom:1px solid var(--edge)}
+.parts p{max-width:44em}
+.cmd{margin:26px 0 0;padding:18px 20px;border:1px solid var(--edge);border-radius:12px;background:#0a1626;overflow-x:auto;font:14px/1.8 var(--mono);color:#c9d8e8}
+.cv table{width:100%;border-collapse:collapse;font-size:15px}
+.tbl{margin-top:26px;overflow-x:auto}
+.cv th,.cv td{padding:13px 14px 13px 0;text-align:left;vertical-align:top;border-bottom:1px solid var(--edge)}
+.cv thead th{font-size:13.5px;color:var(--dim);font-weight:650}
+.cv td{color:var(--muted)}
+.cv td code{font:13.5px var(--mono);color:var(--text);overflow-wrap:anywhere}
+.lic{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:28px}
+.lic div{padding:22px 24px;border:1px solid var(--edge);border-radius:14px;background:var(--panel)}
+.lic p{margin-top:10px}
+.sec ul.plain{margin:22px 0 0;padding-left:1.2em;max-width:48em;color:var(--muted)}
+.plain li{margin:10px 0}
+@media (max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}.lic{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){.bars li,.parts li{grid-template-columns:minmax(0,1fr)}.ed pre{font-size:12.5px}}
+@media (prefers-reduced-motion:reduce){.ed .gap span{animation:none}html{scroll-behavior:auto}}
+.top{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;margin-bottom:clamp(32px,5vw,56px);font-size:14.5px}
+.top nav{display:flex;flex-wrap:wrap;gap:6px 20px}.cv .top a{color:var(--muted);text-decoration:none;font-weight:650}.cv .top a:hover{color:var(--fill)}
+.end{margin-top:72px;padding-top:22px;border-top:1px solid var(--edge);font-size:14px}
+.cv td.n,.cv th.n{text-align:right;font-variant-numeric:tabular-nums;padding-right:0;padding-left:14px}
+.cmd .c{color:var(--dim)}
+@media (max-width:640px){.bars li{gap:8px}}
+</style></head>
+<body><main class="cv">
+<header class="top"><strong>CodeMind V2</strong><nav aria-label="Links"><a href="https://huggingface.co/sudhanshu42844/codemind-v2-1.5b-dpo" target="_blank" rel="noopener noreferrer">Model</a><a href="https://github.com/su394611-del/Code-Mind-V2" target="_blank" rel="noopener noreferrer">Code</a><a href="https://su394611-del.github.io/Code-Mind-V2/" target="_blank" rel="noopener noreferrer">Website</a><a href="https://su394611-del.github.io/codemind/v2/" target="_blank" rel="noopener noreferrer">Research page</a></nav></header>
+<section class="hero"><div>
+<h1>CodeMind V2 is here</h1>
+<p class="say">Offline code completion, with weights you can download.</p>
+<p class="more">It reads the code before and after your cursor and writes what is missing, in Python, Java, JavaScript and TypeScript. Your code stays on your computer.</p>
+<div class="go"><a class="first" href="https://huggingface.co/sudhanshu42844/codemind-v2-1.5b-dpo" target="_blank" rel="noopener noreferrer">Get the model</a><a href="#use">How to run it</a></div>
+<p class="terms"><strong>Source-available</strong>, for non-commercial use. Released <time datetime="2026-12-23">23 December 2026</time>. CodeMind V2.1 will be fully open source.</p>
+</div>
+<figure class="ed"><div class="ed-bar"><span>cart.py</span><span>offline</span></div>
+<pre tabindex="0" aria-label="Example code with a filled gap"><code><span class="l">def cart_total(items, discount=0.0):</span><span class="l">    total = 0.0</span><span class="l">    for item in items:</span><span class="l gap"><span>        price = item.price * item.quantity</span></span><span class="l gap"><span>        total += price * (1 - discount)</span></span><span class="l">    return round(total, 2)</span></code></pre>
+<figcaption>The highlighted lines are the gap. This is an illustration, not recorded model output.</figcaption></figure></section>
+
+<section class="sec" id="what"><h2>What is in this release</h2>
+<p class="intro">The two-pass DPO version of CodeMind V2, in 32-bit. It has about 1.82B parameters in three parts, and it needs all three.</p>
+<div class="tbl" tabindex="0" role="region" aria-label="Files"><table><thead><tr><th scope="col">Part</th><th scope="col">What it holds</th><th scope="col" class="n">Size</th></tr></thead><tbody>
+<tr><td><code>base/</code></td><td>Qwen2.5-Coder-1.5B, fine-tuned and preference-trained</td><td class="n">6.2 GB</td></tr>
+<tr><td><code>engram.safetensors</code></td><td>Memory tables that recall common code patterns</td><td class="n">1.1 GB</td></tr>
+<tr><td><code>moe.safetensors</code></td><td>Four small experts in each of the 28 layers</td><td class="n">38 MB</td></tr></tbody></table></div></section>
+
+<section class="sec" id="results"><h2>How it scores</h2>
+<p class="intro">On 1,000 gaps from repositories kept out of training, it wrote the exact missing code 31.6% of the time. Its base model managed 28.1%. It is not ahead on the other tests.</p>
+<ul class="key"><li>CodeMind V2 DPO</li><li>Qwen2.5-Coder-1.5B</li></ul>
+<ul class="bars"><li><span class="who">Held-out repositories<small>1,000 gaps, exact match</small></span><div><div class="bar v2" role="img" aria-label="CodeMind V2 DPO 31.6%"><i style="width:63.2%"></i><span>31.6%</span></div><div class="bar" role="img" aria-label="Qwen2.5-Coder-1.5B 28.1%"><i style="width:56.2%"></i><span>28.1%</span></div></div></li><li><span class="who">Real-FIM-Eval<small>1,600 gaps, exact match</small></span><div><div class="bar v2" role="img" aria-label="CodeMind V2 DPO 3.6%"><i style="width:7.2%"></i><span>3.6%</span></div><div class="bar" role="img" aria-label="Qwen2.5-Coder-1.5B 4.1%"><i style="width:8.2%"></i><span>4.1%</span></div></div></li><li><span class="who">KodCode<small>400 problems, tests passed</small></span><div><div class="bar v2" role="img" aria-label="CodeMind V2 DPO 13.5%"><i style="width:27.0%"></i><span>13.5%</span></div><div class="bar" role="img" aria-label="Qwen2.5-Coder-1.5B 44.0%"><i style="width:88.0%"></i><span>44.0%</span></div></div></li><li><span class="who">HumanEval<small>642 problems, tests passed</small></span><div><div class="bar v2" role="img" aria-label="CodeMind V2 DPO 16.7%"><i style="width:33.4%"></i><span>16.7%</span></div><div class="bar" role="img" aria-label="Qwen2.5-Coder-1.5B 29.6%"><i style="width:59.2%"></i><span>29.6%</span></div></div></li></ul>
+<p class="note">Higher is better. Bars run from 0 to 50%. The held-out repositories were also used to compare V2 versions, so that row is a development result. HumanEval is not a clean test, because V1 was preference-trained on those problems. The SFT version, from before DPO, scored 32.4% on held-out repositories.</p>
+<div class="weak"><h3>Use it to complete code, not to write whole functions</h3><p>KodCode and HumanEval ask for whole functions, and CodeMind V2 is much weaker there than its base model. It often stops after one line.</p></div></section>
+
+<section class="sec" id="use"><h2>Run it on your computer</h2>
+<p class="intro">Use the loader that comes with the model. Opening only <code>base/</code> leaves out the experts and the memory. The download is about 7.3 GB.</p>
+<pre class="cmd" tabindex="0" aria-label="Commands">pip install torch transformers==5.27.1 safetensors huggingface_hub
+hf download sudhanshu42844/codemind-v2-1.5b-dpo --local-dir codemind-v2
+cd codemind-v2
+python codemind_v2.py                    <span class="c"># demo</span>
+python codemind_v2.py my_file.py --int8  <span class="c"># my_file.py has one &lt;FILL&gt; marker</span></pre></section>
+
+<section class="sec" id="license"><h2>License</h2><div class="lic">
+<div><h3>CodeMind V2</h3><p>The weights are under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC 4.0</a>, because preference training used KodCode, which has the same license. The code is under PolyForm Noncommercial 1.0.0. Research and personal use are fine; commercial use is not.</p></div>
+<div><h3>CodeMind V2.1</h3><p>The next version will be fully open source.</p></div></div></section>
+<footer class="end"><p>Made by Sudhanshu Shukla at <a href="https://su394611-del.github.io/" target="_blank" rel="noopener noreferrer">AI Lab</a>. Built on Qwen2.5-Coder-1.5B (Apache 2.0). Engram is an independent implementation of <a href="https://arxiv.org/abs/2601.07372" target="_blank" rel="noopener noreferrer">Cheng et al., 2026</a>.</p></footer>
+</main></body></html>
