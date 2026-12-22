@@ -4,7 +4,7 @@ Training, preference-tuning and benchmark code for **CodeMind V2**, an offline f
 
 > **Source-available, for non-commercial use only.** CodeMind V2.1 will be fully open source.
 
-Results and design documents: [CodeMind V2 page](https://su394611-del.github.io/codemind/v2/)
+Website: [su394611-del.github.io/Code-Mind-V2](https://su394611-del.github.io/Code-Mind-V2/) · Results and design: [research page](https://su394611-del.github.io/codemind/v2/)
 
 ## Layout
 
