@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://su394611-del.github.io/Code-Mind-V2/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://su394611-del.github.io/Code-Mind-V2/</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://su394611-del.github.io/Code-Mind-V2/release/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://su394611-del.github.io/Code-Mind-V2/design/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://su394611-del.github.io/Code-Mind-V2/design/flow/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://su394611-del.github.io/Code-Mind-V2/design/hld/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://su394611-del.github.io/Code-Mind-V2/design/lld/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://su394611-del.github.io/Code-Mind-V2/reports/codemind-v2-technical-report.pdf</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://su394611-del.github.io/Code-Mind-V2/reports/codemind-v2-zenodo-report.pdf</loc><lastmod>2026-12-24</lastmod></url>
 </urlset>
