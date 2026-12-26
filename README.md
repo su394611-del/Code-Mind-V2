@@ -30,6 +30,10 @@ The V2 shell scripts expect both folders under `/root` on the training machine.
 
 Model weights are on Hugging Face: [codemind-v2-1.5b-dpo](https://huggingface.co/sudhanshu42844/codemind-v2-1.5b-dpo) (two-pass DPO version, CC BY-NC 4.0). Datasets and run logs are not published.
 
+## Technical report
+
+Shukla, S. (2026). *CodeMind V2: Release and Reproducibility Report*. Zenodo. [zenodo.org/records/25591877](https://zenodo.org/records/25591877) · DOI [10.5281/zenodo.25591877](https://doi.org/10.5281/zenodo.25591877) · ORCID [0009-0008-1660-1544](https://orcid.org/0009-0008-1660-1544)
+
 ## License
 
 CodeMind V2 is **source-available, for non-commercial use only**. The code is available under the [PolyForm Noncommercial License 1.0.0](LICENSE). Research, study, personal projects and use by educational and other non-commercial organisations are allowed; commercial use is not.
