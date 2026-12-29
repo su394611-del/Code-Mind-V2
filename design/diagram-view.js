@@ -109,7 +109,7 @@
     svg.style.maxWidth = 'none';
 
     /* ---- zoom and position ---- */
-    var s = 1, x = 0, y = 0, home = 1, least = 1, moved = false, width = 0, dialog = null;
+    var s = 1, x = 0, y = 0, home = 1, least = 1, moved = false, width = 0, dialog = null, first;
 
     function draw() {
       var vw = view.clientWidth, vh = view.clientHeight, cw = W * s, ch = H * s;
@@ -134,6 +134,25 @@
         view.style.height = Math.ceil(H * home + 2 * PAD) + 'px';
       }
       s = home; x = PAD; y = PAD; moved = false;
+      draw();
+      start();
+    }
+    /* A diagram wider than the page opens on its first box, not on an empty corner. */
+    function start() {
+      if (dialog || W * s + 2 * PAD <= view.clientWidth) return;
+      if (first === undefined) {
+        var r = svg.getBoundingClientRect(), into = graph.links.map(function (l) { return l.b; }), top = Infinity, left = Infinity;
+        if (!r.width) return;
+        first = null;
+        if (svg.getAttribute('aria-roledescription') === 'sequence') return;
+        keys.forEach(function (k) {
+          if (graph.boxes[k].group || into.indexOf(k) >= 0) return;
+          var b = graph.boxes[k].hit.getBoundingClientRect();
+          if (b.top < top - 2 || (b.top < top + 2 && b.left < left)) { top = b.top; left = b.left; first = (b.left + b.width / 2 - r.left) / r.width * W; }
+        });
+      }
+      if (first === null) return;
+      x = view.clientWidth / 2 - first * s;
       draw();
     }
     function zoomAt(next, px, py) {
