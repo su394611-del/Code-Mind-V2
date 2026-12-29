@@ -89,4 +89,34 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-s
 .dia svg{display:inline-block;height:auto}
 .doc td,.doc th{min-width:7em}
 @media (max-width:640px){.dia{padding:14px}}
-.doc article p.dia-hint{margin-top:18px;font-size:13.5px;color:var(--dim)}.dia-hint+.dia{margin-top:8px}
+/* Diagram controls (design/diagram-view.js) */
+.dia-box{margin:24px 0 0;border:1px solid var(--edge);border-radius:14px;background:#0a1626;overflow:hidden}
+.dia-bar{display:flex;align-items:center;justify-content:space-between;gap:10px 18px;padding:10px 12px 10px 18px;border-bottom:1px solid var(--edge);background:var(--panel)}
+.doc article p.dia-note{margin:0;max-width:none;font-size:14px;line-height:1.45;color:var(--muted);overflow-wrap:anywhere}
+.dia-note strong{color:var(--text)}
+.dia-tools{display:flex;flex:none;gap:6px}
+.dia-btn{display:grid;place-items:center;width:42px;height:42px;padding:0;border:1px solid var(--edge);border-radius:10px;background:var(--panel-2);color:var(--text);cursor:pointer}
+.dia-btn:hover{border-color:var(--fill);color:var(--fill)}
+.dia-btn[aria-disabled=true]{opacity:.45;cursor:default}
+.dia-btn:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.dia.is-live{position:relative;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;overflow:clip;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.dia.is-live.is-zoomed{touch-action:none}
+.dia.is-live.is-dragging,.dia.is-live.is-dragging *{cursor:grabbing}
+.cv .dia.is-live:focus-visible{outline-offset:-3px}
+.dia.is-live svg[id]{position:absolute;top:0;left:0;transform-origin:0 0}
+.dia .is-box{cursor:pointer}
+.cv .dia .is-box:focus-visible{outline:3px solid var(--focus);outline-offset:4px}
+.dia svg :is(g.node,g.cluster,path[data-edge],g.edgeLabel,[data-et],.actor-bottom,.messageText,.sequenceNumber,.note,.noteText){transition:opacity .15s}
+.dia svg.has-pick :is(g.node,path[data-edge],g.edgeLabel,[data-et=message],[data-et=participant],[data-et=life-line],.actor-bottom,.messageText,.sequenceNumber,.note,.noteText):not(.is-on,.is-on *){opacity:.16}
+.dia svg.has-pick :is(g.cluster,g.edgeTerminals,[data-et=control-structure]):not(.is-on){opacity:.45}
+.dia svg path[data-edge].is-on{stroke-width:3px!important}
+.dia svg .is-picked :is(rect,polygon,circle,path,.basic){stroke:var(--fill)!important;stroke-width:2.5px!important}
+.dia-gap{margin:24px 0 0}
+.dia-lock{overflow:hidden}
+.dia-full{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#0a1626;color:var(--text)}
+.dia-full .dia-box{display:flex;flex-direction:column;height:100%;margin:0;border:0;border-radius:0}
+.dia-full .dia{flex:1;min-height:0}
+@media (max-width:640px){.dia-bar{flex-direction:column;align-items:stretch;padding:12px 14px}.dia-tools{justify-content:flex-end}}
+@media (max-width:640px) and (max-height:480px),(max-height:480px){.dia-full .dia-bar{flex-direction:row;align-items:center;padding:6px 10px}}
+@media (prefers-reduced-motion:reduce){.dia svg *{transition:none!important}}
+@media print{.dia-tools,.dia-note{display:none}}

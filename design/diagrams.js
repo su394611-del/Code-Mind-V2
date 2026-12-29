@@ -24,20 +24,9 @@
     return window.mermaid.run({ nodes: [block] }).then(function () {
       var svg = block.querySelector('svg');
       if (svg) {
-        var width = svg.viewBox.baseVal.width;
-        svg.removeAttribute('height');
-        svg.style.width = '100%';
-        svg.style.maxWidth = Math.round(width) + 'px';
-        svg.style.minWidth = Math.round(Math.min(width, Math.max(340, width * 0.62))) + 'px';
-        var frame = block.parentNode;
-        if (frame.scrollWidth > frame.clientWidth + 4) {
-          var hint = document.createElement('p');
-          hint.className = 'dia-hint';
-          hint.textContent = 'Scroll sideways to see the whole diagram.';
-          frame.parentNode.insertBefore(hint, frame);
-        }
-        svg.setAttribute('role', 'img');
+        svg.setAttribute('role', window.diagramView ? 'group' : 'img');
         svg.setAttribute('aria-label', block.getAttribute('data-label'));
+        try { if (window.diagramView) window.diagramView(block); } catch (e) { console.warn('Diagram controls unavailable', e); }
       }
     }).catch(function () { block.classList.add('is-source'); }).then(next);
   });
