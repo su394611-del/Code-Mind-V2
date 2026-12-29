@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # One-shot setup on the TPU VM: copy code + SFT model from GCS, install the stack, smoke-test.
 set -euo pipefail
-BUCKET=gs://codemind-516306-rlhf
+BUCKET=${BUCKET:?Set BUCKET to your Cloud Storage bucket, for example gs://my-bucket}
 cd ~
 gcloud storage cp -r "$BUCKET/codemind-rlhf" ~/
 mkdir -p ~/codemind-rlhf/models
